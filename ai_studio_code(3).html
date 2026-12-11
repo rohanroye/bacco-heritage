@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACCO Heritage — Aureus Cap | Character, revealed.</title>
+  <meta name="description" content="BACCO Heritage, founded by Angel Francesco Bacco. Aureus Cap — First Chapter: 300 numbered pieces, 1–50 available for preorder. Forma bonum fragile est." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+
+  <style>
+    :root {
+      --obsidian: #0a0808;
+      --obsidian-soft: rgba(8, 10, 12, 0.78);
+      --bordeaux: #4a1119;
+      --bordeaux-deep: #26070c;
+      --ivory: #f6f1e7;
+      --ivory-muted: rgba(246, 241, 231, 0.78);
+      --ivory-subtle: rgba(246, 241, 231, 0.50);
+      --gold: #c79b56;
+      --gold-light: #e5c385;
+      --gold-hairline: rgba(199, 155, 86, 0.24);
+      --gold-hairline-strong: rgba(229, 195, 133, 0.5);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background-color: #030709;
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    ::selection { background: rgba(199, 155, 86, 0.28); color: var(--ivory); }
+
+    #fixed-bg-fallback,
+    #fixed-bg-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #fixed-bg-layer {
+      background-image: url('./bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    #canvas-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      touch-action: pan-y;
+    }
+
+    #webgl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #webgl-canvas:active { cursor: grabbing; }
+
+    .atmosphere-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(10, 8, 8, 0.04) 0%, rgba(5, 7, 9, 0.58) 100%);
+    }
+
+    /* 50% Black Overlay Dimmer for Section III Zoom Focus */
+    .stage3-dim-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      background: rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-out-expo), visibility 0.35s ease;
+    }
+
+    #entry-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: var(--obsidian);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      pointer-events: none;
+      transition: opacity 0.9s var(--ease-out-expo), visibility 0.9s;
+    }
+
+    #entry-veil.is-hidden { opacity: 0; visibility: hidden; }
+    .veil-logo { width: min(280px, 68vw); height: auto; }
+    .veil-motto { font-family: var(--font-serif); font-style: italic; font-size: 0.95rem; letter-spacing: 0.08em; color: var(--ivory-subtle); }
+
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 1.05rem clamp(1.25rem, 4vw, 3.5rem);
+      pointer-events: none;
+    }
+
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(4, 7, 9, 0.88) 0%, rgba(4, 7, 9, 0.35) 65%, transparent 100%);
+      opacity: var(--header-bg-opacity, 0);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .site-header > * { pointer-events: auto; }
+
+    .brand-mark {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 45;
+      display: block;
+      width: 420px;
+      text-decoration: none;
+      transform-origin: top left;
+      will-change: transform;
+      pointer-events: auto;
+    }
+
+    .header-logo {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 26px rgba(0, 0, 0, 0.55));
+    }
+
+    .hinge-logo { width: min(270px, 78%); height: auto; display: block; margin-bottom: 1.3rem; }
+
+    .header-actions { display: flex; align-items: center; gap: clamp(0.65rem, 1.8vw, 1.4rem); }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--gold-hairline);
+      border-radius: 999px;
+      padding: 0.18rem;
+      background: rgba(8, 10, 12, 0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--ivory-subtle);
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.35s ease, background-color 0.35s ease;
+    }
+
+    .lang-btn.is-active { background: rgba(199, 155, 86, 0.2); color: var(--gold-light); }
+    .lang-btn:hover:not(.is-active) { color: var(--ivory); }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      padding: 0.56rem 1.05rem;
+      border: 1px solid var(--gold-hairline-strong);
+      background: rgba(38, 7, 12, 0.62);
+      backdrop-filter: blur(8px);
+      transition: background-color 0.4s var(--ease-out-expo), border-color 0.4s ease, color 0.4s ease;
+      white-space: nowrap;
+    }
+
+    .header-cta:hover, .header-cta:focus-visible {
+      background: rgba(74, 17, 25, 0.9);
+      border-color: var(--gold-light);
+      color: var(--ivory);
+      outline: none;
+    }
+
+    /* Fixed Hero Description (Strictly Fades Out in Place, Never Scrolls Up) */
+    .hero-caption-fixed {
+      position: fixed;
+      left: 50%;
+      top: calc(11vh + 148px);
+      transform: translateX(-50%);
+      width: min(520px, 88vw);
+      text-align: center;
+      z-index: 30;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .hero-desc {
+      font-family: var(--font-serif);
+      font-size: clamp(1.1rem, 1.9vw, 1.42rem);
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--ivory);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+    }
+
+    .hero-subline {
+      margin-top: 0.45rem;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-light);
+    }
+
+    .hero-scroll-cue {
+      position: fixed;
+      bottom: 1.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      pointer-events: none;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.62rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--ivory-subtle);
+      will-change: opacity;
+    }
+
+    .scroll-cue-line { display: inline-block; width: 1px; height: 22px; background: var(--gold); animation: pulseLine 2.4s ease-in-out infinite; }
+    @keyframes pulseLine { 0%, 100% { transform: scaleY(0.5); opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
+
+    .chapter-rail {
+      position: fixed;
+      right: clamp(1rem, 2.6vw, 2.5rem);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.9rem;
+    }
+
+    .chapter-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.2rem 0;
+      color: var(--ivory-subtle);
+      transition: color 0.35s ease;
+    }
+
+    .chapter-nav-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 0.35s ease, transform 0.35s var(--ease-out-expo);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .chapter-nav-item:hover .chapter-nav-label,
+    .chapter-nav-item.is-active .chapter-nav-label { opacity: 1; transform: translateX(0); }
+
+    .chapter-nav-num { font-family: var(--font-serif); font-size: 0.85rem; letter-spacing: 0.1em; width: 1.5rem; text-align: right; }
+    .chapter-nav-pip { width: 14px; height: 1px; background: rgba(246, 241, 231, 0.28); transition: width 0.4s var(--ease-out-expo), background-color 0.4s ease; }
+    .chapter-nav-item.is-active { color: var(--gold-light); }
+    .chapter-nav-item.is-active .chapter-nav-pip { width: 28px; background: var(--gold-light); }
+
+    .mobile-progress-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      z-index: 40;
+      background: rgba(246, 241, 231, 0.08);
+      pointer-events: none;
+    }
+
+    .mobile-progress-fill { width: 100%; height: 100%; background: linear-gradient(90deg, var(--bordeaux), var(--gold)); transform-origin: left center; transform: scaleX(0); }
+
+    #scroll-journey { position: relative; z-index: 10; pointer-events: none; }
+
+    .hero-spacer { height: 100svh; }
+
+    .stage-section {
+      min-height: 122vh;
+      display: flex;
+      align-items: center;
+      padding: clamp(5.5rem, 10vh, 7.5rem) clamp(1.25rem, 5vw, 4.5rem);
+      position: relative;
+    }
+
+    .stage-section--stage3 {
+      min-height: 135vh;
+      align-items: center;
+    }
+
+    .stage-section:last-of-type {
+      min-height: 105vh;
+      align-items: flex-end;
+      padding-bottom: clamp(3rem, 7vh, 5.5rem);
+    }
+
+    .editorial-card {
+      pointer-events: auto;
+      width: min(100%, 460px);
+      background: var(--obsidian-soft);
+      border: 1px solid var(--gold-hairline);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: clamp(1.5rem, 3vw, 2.4rem);
+      position: relative;
+    }
+
+    .editorial-card--wide { width: min(100%, 530px); }
+    .editorial-card--right { margin-left: auto; margin-right: clamp(0rem, 5vw, 5.5rem); }
+    .editorial-card--center { margin: 0 auto; }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .eyebrow::before { content: ''; display: inline-block; width: 18px; height: 1px; background: var(--gold); opacity: 0.7; }
+
+    .stage-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.8vw, 3.0rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.1rem;
+    }
+
+    .stage-title em { font-style: italic; color: var(--gold-light); }
+    .stage-copy { font-size: clamp(0.88rem, 1.15vw, 0.98rem); line-height: 1.7; font-weight: 300; color: var(--ivory-muted); }
+
+    .latin-motto {
+      margin-top: 1.35rem;
+      padding-top: 1.05rem;
+      border-top: 1px solid var(--gold-hairline);
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      letter-spacing: 0.05em;
+      color: var(--gold-light);
+    }
+
+    .meanings-stack { display: grid; gap: 1.15rem; }
+    .meaning-row { padding: 1rem 1.15rem; border-left: 1px solid var(--gold-hairline-strong); background: rgba(38, 7, 12, 0.34); }
+    .meaning-index { font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+    .meaning-text { font-family: var(--font-serif); font-size: clamp(1.15rem, 1.8vw, 1.38rem); line-height: 1.35; }
+
+    .sides-gallery {
+      margin-top: 1.2rem;
+      border: 1px solid var(--gold-hairline);
+      background: rgba(10, 8, 8, 0.85);
+      padding: 0.85rem;
+    }
+
+    .sides-frame {
+      position: relative;
+      width: 100%;
+      max-height: 320px;
+      aspect-ratio: 4 / 3.8;
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid rgba(199, 155, 86, 0.16);
+      background: #0d0809;
+    }
+
+    .side-fallback-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    .side-photo-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      background: #0d0809;
+      transition: opacity 0.35s ease;
+    }
+
+    .side-caption-overlay {
+      position: absolute;
+      left: 0.6rem;
+      bottom: 0.6rem;
+      z-index: 2;
+      font-size: 0.58rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      padding: 0.24rem 0.55rem;
+      background: rgba(10, 8, 8, 0.82);
+      border: 1px solid var(--gold-hairline);
+    }
+
+    .sides-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.75rem; }
+
+    .side-tab {
+      background: rgba(10, 8, 8, 0.72);
+      border: 1px solid var(--gold-hairline);
+      color: var(--ivory-muted);
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 0.52rem 0.35rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .side-tab.is-active, .side-tab:hover { border-color: var(--gold-light); color: var(--gold-light); background: rgba(74, 17, 25, 0.5); }
+
+    /* Zoomed Product Image Stage (Zooms From #stage3-card-frame to Center, Just Image + Plain Arrows + Bottom Desc on 50% Black BG) */
+    .stage3-zoom-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 32;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      will-change: opacity;
+    }
+
+    .stage3-zoom-stage.is-interactive {
+      pointer-events: auto;
+    }
+
+    .stage3-zoom-box {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 300px;
+      height: 285px;
+      transform-origin: top left;
+      overflow: hidden;
+      border: 1px solid var(--gold-hairline-strong);
+      background: #0d0809;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      will-change: transform, width, height;
+    }
+
+    .stage3-zoom-fallback,
+    .stage3-zoom-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage3-zoom-img {
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    .stage3-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0.65rem;
+      color: var(--gold-light);
+      font-family: var(--font-sans);
+      font-size: 1.65rem;
+      line-height: 1;
+      cursor: pointer;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+      transition: color 0.25s ease, transform 0.25s var(--ease-out-expo);
+    }
+
+    .stage3-arrow-btn:hover {
+      color: var(--ivory);
+    }
+
+    .stage3-arrow-btn--prev { left: 0.5rem; }
+    .stage3-arrow-btn--next { right: 0.5rem; }
+
+    .stage3-bottom-desc {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 3;
+      padding: 0.85rem 1.2rem;
+      background: rgba(0, 0, 0, 0.5);
+      border-top: 1px solid rgba(199, 155, 86, 0.24);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--ivory);
+      font-weight: 300;
+      text-align: center;
+    }
+
+    .slot-badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      border: 1px solid var(--gold-hairline);
+      padding: 0.24rem 0.55rem;
+      background: rgba(10, 8, 8, 0.65);
+    }
+
+    .study-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.25rem; }
+
+    .study-tab {
+      text-align: left;
+      background: rgba(10, 8, 8, 0.6);
+      border: 1px solid var(--gold-hairline);
+      padding: 0.65rem 0.8rem;
+      cursor: pointer;
+      color: var(--ivory-muted);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: all 0.35s ease;
+    }
+
+    .study-tab.is-active, .study-tab:hover { border-color: var(--gold-light); background: rgba(74, 17, 25, 0.5); color: var(--ivory); }
+
+    .study-detail-box { margin-top: 0.9rem; padding: 0.9rem 1rem; border-left: 1px solid var(--gold-light); background: rgba(38, 7, 12, 0.32); }
+    .study-detail-title { font-family: var(--font-serif); font-size: 1.15rem; color: var(--gold-light); margin-bottom: 0.25rem; }
+    .study-detail-desc { font-size: 0.84rem; line-height: 1.6; color: var(--ivory-muted); font-weight: 300; }
+
+    .inspect-hint {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--ivory-subtle);
+    }
+
+    .inspect-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .studio-only { display: none; }
+    body.is-studio .studio-only { display: inline-block; }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--gold-hairline);
+      color: var(--gold);
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      padding: 0.32rem 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+    }
+
+    .mini-btn:hover { border-color: var(--gold-light); color: var(--ivory); background: rgba(74, 17, 25, 0.35); }
+
+    .edition-meter { margin-top: 1.45rem; padding: 1.15rem; border: 1px solid var(--gold-hairline); background: rgba(16, 10, 12, 0.72); }
+    .edition-numbers { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.7rem; gap: 0.5rem; }
+    .edition-highlight { font-family: var(--font-serif); font-size: 1.65rem; color: var(--gold-light); letter-spacing: 0.04em; }
+    .edition-total { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ivory-subtle); }
+    .edition-bar { position: relative; height: 5px; background: rgba(246, 241, 231, 0.12); overflow: hidden; }
+    .edition-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 16.67%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+    .edition-legend { display: flex; justify-content: space-between; margin-top: 0.6rem; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ivory-subtle); }
+
+    .primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 1rem 1.5rem;
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      border: 1px solid var(--gold-light);
+      transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
+    }
+
+    .primary-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(199, 155, 86, 0.22); }
+
+    .upcoming-block { margin-top: 1.6rem; padding-top: 1.35rem; border-top: 1px solid var(--gold-hairline); }
+    .upcoming-label { font-size: 0.64rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.85rem; }
+    .upcoming-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; list-style: none; }
+    .upcoming-item { border: 1px solid var(--gold-hairline); padding: 0.65rem 0.5rem; text-align: center; font-family: var(--font-serif); font-size: 1.05rem; color: var(--ivory-muted); background: rgba(10, 8, 8, 0.55); }
+
+    .quiet-follow-link { display: inline-block; margin-top: 1.15rem; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ivory-subtle); text-decoration: none; border-bottom: 1px solid var(--gold-hairline); padding-bottom: 0.2rem; }
+    .quiet-follow-link:hover { color: var(--gold-light); border-color: var(--gold-light); }
+
+    .footer-colophon { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid rgba(246, 241, 231, 0.08); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.66rem; letter-spacing: 0.12em; color: rgba(246, 241, 231, 0.45); }
+
+    @media (max-width: 960px) {
+      .chapter-rail { display: none; }
+      .mobile-progress-bar { display: block; }
+      .brand-mark { width: min(280px, 72vw); }
+      .hero-caption-fixed { top: calc(10svh + 98px); }
+      .stage-section { min-height: 115vh; align-items: flex-end; padding: 5rem 1rem 2.25rem; }
+      .stage-section--stage3 { min-height: 165vh; align-items: flex-end; }
+      .stage-section:last-of-type { min-height: 105svh; padding-bottom: 2.5rem; }
+      .editorial-card, .editorial-card--wide, .editorial-card--right {
+        width: 100%; max-width: 540px; margin: 0 auto; padding: 1.35rem 1.25rem;
+        background: rgba(8, 10, 12, 0.85);
+      }
+      .stage3-arrow-btn { font-size: 1.45rem; }
+    }
+
+    @media (max-width: 480px) {
+      .site-header { padding: 0.85rem 1rem; }
+      .header-cta { padding: 0.48rem 0.8rem; font-size: 0.62rem; }
+      .lang-btn { padding: 0.28rem 0.54rem; font-size: 0.62rem; }
+      .sides-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .upcoming-list { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .scroll-cue-line { animation: none; opacity: 0.65; }
+      #entry-veil { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="baccoGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fae4a8" />
+        <stop offset="48%" stop-color="#d09e47" />
+        <stop offset="100%" stop-color="#f2d289" />
+      </linearGradient>
+      <symbol id="bacco-heritage-logo" viewBox="0 0 420 132">
+        <g fill="url(#baccoGoldGrad)" font-family="'Cormorant Garamond', Georgia, serif" font-size="80" font-weight="500" text-anchor="middle">
+          <text x="72" y="76">B</text><text x="140" y="76">A</text><text x="208" y="76">C</text><text x="275" y="76">C</text><text x="344" y="76">O</text>
+        </g>
+        <g fill="url(#baccoGoldGrad)" stroke="url(#baccoGoldGrad)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 60 63 C 84 50, 110 58, 131 54 C 148 51, 160 49, 173 45" fill="none" stroke-width="2.1" />
+          <path d="M 75 43 L 69 36 L 74 37 L 77 31 L 80 37 L 85 36 L 79 43 Z" stroke-width="0.7" />
+          <path d="M 173 46 L 169 39 L 174 40 L 178 35 L 180 41 L 185 41 L 178 47 Z" stroke-width="0.7" />
+        </g>
+        <g fill="url(#baccoGoldGrad)" stroke="url(#baccoGoldGrad)" stroke-linejoin="round">
+          <path d="M 364 43 C 356 36, 348 36, 344 43" fill="none" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M 344 42 L 338 36 L 343 36 L 345 31 L 348 36 L 353 36 L 347 42 Z" stroke-width="0.6" />
+          <circle cx="339.5" cy="49" r="2.2" /><circle cx="344.5" cy="49" r="2.2" /><circle cx="349.5" cy="49" r="2.2" />
+          <circle cx="337" cy="53.5" r="2.2" /><circle cx="342" cy="53.5" r="2.2" /><circle cx="347" cy="53.5" r="2.2" /><circle cx="352" cy="53.5" r="2.2" />
+          <circle cx="339.5" cy="58" r="2.2" /><circle cx="344.5" cy="58" r="2.2" /><circle cx="349.5" cy="58" r="2.2" />
+          <circle cx="342" cy="62.5" r="2.2" /><circle cx="347" cy="62.5" r="2.2" />
+          <circle cx="344.5" cy="66.5" r="2.2" />
+        </g>
+        <text x="216" y="114" text-anchor="middle" fill="url(#baccoGoldGrad)" font-family="'Cormorant Garamond', Georgia, serif" font-size="18.5" font-weight="500" letter-spacing="13">HERITAGE</text>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="entry-veil" aria-hidden="true">
+    <svg class="veil-logo" viewBox="0 0 420 132"><use href="#bacco-heritage-logo" /></svg>
+    <div class="veil-motto">Forma bonum fragile est.</div>
+  </div>
+
+  <canvas id="fixed-bg-fallback" aria-hidden="true"></canvas>
+  <div id="fixed-bg-layer" aria-hidden="true"></div>
+
+  <div id="canvas-wrapper">
+    <canvas id="webgl-canvas" aria-label="Interactive 3D view of the Aureus Cap"></canvas>
+  </div>
+  <div class="atmosphere-vignette" aria-hidden="true"></div>
+
+  <div class="stage3-dim-backdrop" id="stage3-dim-backdrop" aria-hidden="true"></div>
+
+  <div class="stage3-zoom-stage" id="stage3-zoom-stage" aria-hidden="true">
+    <div class="stage3-zoom-box" id="stage3-zoom-box">
+      <canvas id="stage3-zoom-fallback" class="stage3-zoom-fallback" aria-hidden="true"></canvas>
+      <img id="stage3-zoom-img" class="stage3-zoom-img" src="./cap-monogram.jpg" alt="Aureus Cap zoomed view" />
+
+      <button type="button" class="stage3-arrow-btn stage3-arrow-btn--prev" id="stage3-prev-btn" aria-label="Previous image">&#8592;</button>
+      <button type="button" class="stage3-arrow-btn stage3-arrow-btn--next" id="stage3-next-btn" aria-label="Next image">&#8594;</button>
+
+      <p class="stage3-bottom-desc" id="stage3-zoom-desc" data-i18n="zoomDescMonogram">Raised gold-toned circular BACCO emblem centered across the front panel.</p>
+    </div>
+  </div>
+
+  <a href="#hero-intro" class="brand-mark" id="brand-mark" aria-label="BACCO Heritage Home">
+    <svg class="header-logo" viewBox="0 0 420 132" role="img" aria-label="BACCO Heritage"><use href="#bacco-heritage-logo" /></svg>
+  </a>
+
+  <!-- Fixed Hero Description (Strictly Fades Out in Place on Scroll) -->
+  <div class="hero-caption-fixed" id="hero-caption">
+    <p class="hero-desc" data-i18n="heroDesc">BACCO Heritage, founded by Angel Francesco Bacco. Character, revealed.</p>
+    <p class="hero-subline">Forma bonum fragile est.</p>
+  </div>
+  <div class="hero-scroll-cue" id="hero-scroll-cue">
+    <span data-i18n="scrollCue">Scroll</span>
+    <span class="scroll-cue-line"></span>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="it" aria-pressed="false">IT</button>
+      </div>
+      <a href="https://www.baccoheritage.com/aureus-cap" target="_blank" rel="noopener noreferrer" class="header-cta" data-i18n="headerPreorder">Preorder</a>
+    </div>
+  </header>
+
+  <nav class="chapter-rail" aria-label="Chapter Navigation">
+    <button type="button" class="chapter-nav-item is-active" data-target="#stage-1">
+      <span class="chapter-nav-label" data-i18n="nav1">The Signature</span><span class="chapter-nav-num">I</span><span class="chapter-nav-pip"></span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-target="#stage-2">
+      <span class="chapter-nav-label" data-i18n="nav2">Two Meanings</span><span class="chapter-nav-num">II</span><span class="chapter-nav-pip"></span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-target="#stage-3">
+      <span class="chapter-nav-label" data-i18n="nav3">The Hidden World</span><span class="chapter-nav-num">III</span><span class="chapter-nav-pip"></span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-target="#stage-4">
+      <span class="chapter-nav-label" data-i18n="nav4">The Object</span><span class="chapter-nav-num">IV</span><span class="chapter-nav-pip"></span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-target="#stage-5">
+      <span class="chapter-nav-label" data-i18n="nav5">First Chapter</span><span class="chapter-nav-num">V</span><span class="chapter-nav-pip"></span>
+    </button>
+    <button type="button" class="chapter-nav-item" data-target="#stage-6">
+      <span class="chapter-nav-label" data-i18n="nav6">Next Chapters</span><span class="chapter-nav-num">VI</span><span class="chapter-nav-pip"></span>
+    </button>
+  </nav>
+
+  <div class="mobile-progress-bar" aria-hidden="true">
+    <div class="mobile-progress-fill" id="mobile-progress-fill"></div>
+  </div>
+
+  <input type="file" id="model-file-input" accept=".glb,.gltf,.fbx" style="display:none" />
+
+  <main id="scroll-journey">
+    <div class="hero-spacer" id="hero-intro"></div>
+
+    <section class="stage-section" id="stage-1" data-stage="0">
+      <article class="editorial-card">
+        <div class="eyebrow" data-i18n="s1Eyebrow">I — The Signature</div>
+        <h1 class="stage-title" data-i18n-html="s1Title">A family name.<br /><em>A personal signature.</em></h1>
+        <p class="stage-copy" data-i18n="s1Copy">BACCO Heritage, founded by Angel Francesco Bacco. Character, revealed.</p>
+        <div class="latin-motto">Forma bonum fragile est.</div>
+      </article>
+    </section>
+
+    <section class="stage-section" id="stage-2" data-stage="1">
+      <article class="editorial-card editorial-card--right">
+        <div class="eyebrow" data-i18n="s2Eyebrow">II — Two Meanings</div>
+        <svg class="hinge-logo" viewBox="0 0 420 132" role="img" aria-label="BACCO Heritage"><use href="#bacco-heritage-logo" /></svg>
+        <div class="meanings-stack">
+          <div class="meaning-row">
+            <div class="meaning-index" data-i18n="s2M1Label">01 · The Family Name</div>
+            <div class="meaning-text" data-i18n="s2M1Text">The family name of founder Angel Francesco Bacco.</div>
+          </div>
+          <div class="meaning-row">
+            <div class="meaning-index" data-i18n="s2M2Label">02 · The Classical Name</div>
+            <div class="meaning-text" data-i18n="s2M2Text">The Italian name of Bacchus.</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage-section stage-section--stage3" id="stage-3" data-stage="2">
+      <article class="editorial-card editorial-card--wide" id="stage3-card">
+        <div class="sides-gallery" id="stage3-card-gallery">
+          <div class="sides-frame" id="stage3-card-frame">
+            <canvas id="side-fallback-canvas" class="side-fallback-canvas" aria-hidden="true"></canvas>
+            <img id="side-photo-img" class="side-photo-img" src="./cap-monogram.jpg" alt="Aureus Cap monogram view" />
+            <span class="side-caption-overlay" id="side-caption-badge" data-i18n="sideBadgeMonogram">Circular Monogram — Reference View</span>
+          </div>
+
+          <div class="sides-tabs" role="tablist" aria-label="Aureus Cap side views">
+            <button type="button" class="side-tab is-active" data-side="monogram" data-i18n="sideTabMonogram">Monogram</button>
+            <button type="button" class="side-tab" data-side="front" data-i18n="sideTabFront">Front</button>
+            <button type="button" class="side-tab" data-side="rear" data-i18n="sideTabRear">Rear / Side</button>
+            <button type="button" class="side-tab" data-side="underbrim" data-i18n="sideTabUnderbrim">Underbrim</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage-section" id="stage-4" data-stage="3">
+      <article class="editorial-card editorial-card--right">
+        <div class="eyebrow" data-i18n="s4Eyebrow">IV — The Object, Up Close</div>
+        <h2 class="stage-title" data-i18n-html="s4Title">Aureus Cap,<br /><em>in detail.</em></h2>
+        <div class="slot-badge" id="model-status-badge" data-i18n="s4Placeholder">Aureus Cap — Development Render / Visual Placeholder</div>
+
+        <div class="study-tabs" role="tablist" aria-label="Product study details">
+          <button type="button" class="study-tab is-active" data-study="exterior" data-i18n="tabExterior">Bordeaux Exterior</button>
+          <button type="button" class="study-tab" data-study="monogram" data-i18n="tabMonogram">Gold-Colored Monogram</button>
+          <button type="button" class="study-tab" data-study="brim" data-i18n="tabBrim">Brim Edge</button>
+          <button type="button" class="study-tab" data-study="strap" data-i18n="tabStrap">Strap &amp; Fastening</button>
+        </div>
+
+        <div class="study-detail-box" aria-live="polite">
+          <div class="study-detail-title" id="study-title" data-i18n="studyExteriorTitle">Bordeaux Exterior</div>
+          <p class="study-detail-desc" id="study-desc" data-i18n="studyExteriorDesc">Structured six-panel crown profile rendered in deep bordeaux with tonal stitching.</p>
+        </div>
+
+        <div class="inspect-hint">
+          <span data-i18n="dragCue">Drag 3D space to rotate</span>
+          <div class="inspect-actions">
+            <button type="button" class="mini-btn" id="reset-view-btn" data-i18n="resetView">Reset Angle</button>
+            <button type="button" class="mini-btn studio-only" id="load-model-btn" data-i18n="loadModel">Load .GLB/.FBX</button>
+            <button type="button" class="mini-btn studio-only" id="export-glb-btn" data-i18n="exportGlb">Export .GLB</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage-section" id="stage-5" data-stage="4">
+      <article class="editorial-card">
+        <div class="eyebrow" data-i18n="s5Eyebrow">V — The First Chapter</div>
+        <h2 class="stage-title" data-i18n-html="s5Title">300 numbered<br /><em>pieces.</em></h2>
+        <p class="stage-copy" data-i18n="s5Copy">
+          Aureus Cap opens BACCO Heritage as the first chapter. Numbers 1–50 are currently offered for preorder.
+        </p>
+
+        <div class="edition-meter" aria-label="Edition allocation">
+          <div class="edition-numbers">
+            <span class="edition-highlight">001 – 050</span>
+            <span class="edition-total" data-i18n="s5Total">of 300 pieces</span>
+          </div>
+          <div class="edition-bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="300">
+            <div class="edition-bar-fill"></div>
+          </div>
+          <div class="edition-legend">
+            <span data-i18n="s5LegendOpen">Current Preorder (1–50)</span>
+            <span data-i18n="s5LegendSeries">First Chapter Edition</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="stage-section" id="stage-6" data-stage="5">
+      <article class="editorial-card editorial-card--center editorial-card--wide">
+        <div class="eyebrow" data-i18n="s6Eyebrow">VI — Next Chapters</div>
+        <h2 class="stage-title" data-i18n-html="s6Title">Character,<br /><em>revealed.</em></h2>
+        <p class="stage-copy" data-i18n="s6Copy">
+          Reserve Aureus Cap from numbers 1–50 of the first chapter, and follow the upcoming chapters of BACCO Heritage.
+        </p>
+
+        <a href="https://www.baccoheritage.com/aureus-cap" target="_blank" rel="noopener noreferrer" class="primary-cta" data-i18n="s6Cta">
+          Preorder Aureus Cap (1–50)
+        </a>
+
+        <div class="upcoming-block">
+          <div class="upcoming-label" data-i18n="s6UpcomingLabel">Upcoming Chapters</div>
+          <ul class="upcoming-list">
+            <li class="upcoming-item" data-i18n="upTrousers">Trousers</li>
+            <li class="upcoming-item" data-i18n="upJacket">Jacket</li>
+            <li class="upcoming-item" data-i18n="upPolo">Polo</li>
+          </ul>
+          <a href="https://www.baccoheritage.com" target="_blank" rel="noopener noreferrer" class="quiet-follow-link" data-i18n="s6Follow">
+            Follow upcoming chapters at baccoheritage.com
+          </a>
+        </div>
+
+        <footer class="footer-colophon">
+          <span>BACCO Heritage — Angel Francesco Bacco</span>
+          <span>Forma bonum fragile est.</span>
+        </footer>
+      </article>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+    const MODEL_CONFIG = { capGlbUrl: './aureus-cap.glb', bgGlbUrl: './bg-scene.glb' };
+    let customModelLoaded = false;
+
+    if (new URLSearchParams(window.location.search).get('studio') === '1') {
+      document.body.classList.add('is-studio');
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.shiftKey && e.key.toLowerCase() === 'g') document.body.classList.toggle('is-studio');
+    });
+
+    (function drawFallbackBackground() {
+      const bgCanvas = document.getElementById('fixed-bg-fallback');
+      if (!bgCanvas) return;
+      bgCanvas.width = 640; bgCanvas.height = 480;
+      const ctx = bgCanvas.getContext('2d');
+      const base = ctx.createLinearGradient(420, 0, 180, 480);
+      base.addColorStop(0, '#0c5268'); base.addColorStop(0.28, '#052a36'); base.addColorStop(0.62, '#031117'); base.addColorStop(1, '#020405');
+      ctx.fillStyle = base; ctx.fillRect(0, 0, 640, 480);
+      const glow = ctx.createRadialGradient(445, 75, 10, 420, 110, 260);
+      glow.addColorStop(0, 'rgba(98, 184, 210, 0.42)'); glow.addColorStop(0.45, 'rgba(14, 92, 116, 0.25)'); glow.addColorStop(1, 'rgba(2, 10, 14, 0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, 640, 480);
+    })();
+
+    const i18n = {
+      en: {
+        headerPreorder: 'Preorder',
+        heroDesc: 'BACCO Heritage, founded by Angel Francesco Bacco. Character, revealed.',
+        scrollCue: 'Scroll',
+        nav1: 'The Signature', nav2: 'Two Meanings', nav3: 'The Hidden World', nav4: 'The Object', nav5: 'First Chapter', nav6: 'Next Chapters',
+        s1Eyebrow: 'I — The Signature',
+        s1Title: 'A family name.<br /><em>A personal signature.</em>',
+        s1Copy: 'BACCO Heritage, founded by Angel Francesco Bacco. Character, revealed.',
+        s2Eyebrow: 'II — Two Meanings',
+        s2M1Label: '01 · The Family Name', s2M1Text: 'The family name of founder Angel Francesco Bacco.',
+        s2M2Label: '02 · The Classical Name', s2M2Text: 'The Italian name of Bacchus.',
+        sideTabMonogram: 'Monogram', sideTabFront: 'Front', sideTabRear: 'Rear / Side', sideTabUnderbrim: 'Underbrim',
+        sideBadgeMonogram: 'Circular Monogram — Reference View',
+        sideBadgeFront: 'Front Three-Quarter — Reference View',
+        sideBadgeRear: 'Rear & Buckle Side — Reference View',
+        sideBadgeUnderbrim: 'Underbrim & Interior — Reference View',
+        zoomDescMonogram: 'Raised gold-toned circular BACCO emblem centered across the front panel.',
+        zoomDescFront: 'Structured bordeaux crown and visor contour in front three-quarter profile.',
+        zoomDescRear: 'Rear arch opening with adjustable strap and gold-toned buckle.',
+        zoomDescUnderbrim: 'Bacchus, grapes, vine leaves, and lion beneath the brim from Homeric Hymn VII.',
+        s4Eyebrow: 'IV — The Object, Up Close',
+        s4Title: 'Aureus Cap,<br /><em>in detail.</em>',
+        s4Placeholder: 'Aureus Cap — Development Render / Visual Placeholder',
+        s4Loaded: 'Aureus Cap — Interactive 3D Study',
+        tabExterior: 'Bordeaux Exterior', tabMonogram: 'Gold-Colored Monogram', tabBrim: 'Brim Edge', tabStrap: 'Strap & Fastening',
+        studyExteriorTitle: 'Bordeaux Exterior', studyExteriorDesc: 'Structured six-panel crown profile rendered in deep bordeaux with tonal stitching.',
+        studyMonogramTitle: 'Gold-Colored Monogram', studyMonogramDesc: 'Raised gold-toned circular BACCO emblem centered across the front panel.',
+        studyBrimTitle: 'Brim Edge', studyBrimDesc: 'Curved visor contour finished with gold-toned outer edge piping.',
+        studyStrapTitle: 'Strap & Fastening', studyStrapDesc: 'Rear arch opening with adjustable strap and gold-toned buckle.',
+        dragCue: 'Drag 3D space to rotate', resetView: 'Reset Angle', loadModel: 'Load .GLB/.FBX', exportGlb: 'Export .GLB',
+        s5Eyebrow: 'V — The First Chapter',
+        s5Title: '300 numbered<br /><em>pieces.</em>',
+        s5Copy: 'Aureus Cap opens BACCO Heritage as the first chapter. Numbers 1–50 are currently offered for preorder.',
+        s5Total: 'of 300 pieces', s5LegendOpen: 'Current Preorder (1–50)', s5LegendSeries: 'First Chapter Edition',
+        s6Eyebrow: 'VI — Next Chapters',
+        s6Title: 'Character,<br /><em>revealed.</em>',
+        s6Copy: 'Reserve Aureus Cap from numbers 1–50 of the first chapter, and follow the upcoming chapters of BACCO Heritage.',
+        s6Cta: 'Preorder Aureus Cap (1–50)', s6UpcomingLabel: 'Upcoming Chapters',
+        upTrousers: 'Trousers', upJacket: 'Jacket', upPolo: 'Polo',
+        s6Follow: 'Follow upcoming chapters at baccoheritage.com'
+      },
+      it: {
+        headerPreorder: 'Preordina',
+        heroDesc: 'BACCO Heritage, fondata da Angel Francesco Bacco. Il carattere, svelato.',
+        scrollCue: 'Scorri',
+        nav1: 'La Firma', nav2: 'Due Significati', nav3: 'Il Mondo Nascosto', nav4: 'L’Oggetto', nav5: 'Primo Capitolo', nav6: 'Prossimi Capitoli',
+        s1Eyebrow: 'I — La Firma',
+        s1Title: 'Un nome di famiglia.<br /><em>Una firma personale.</em>',
+        s1Copy: 'BACCO Heritage, fondata da Angel Francesco Bacco. Il carattere, svelato.',
+        s2Eyebrow: 'II — Due Significati',
+        s2M1Label: '01 · Il Cognome', s2M1Text: 'Il nome di famiglia del fondatore Angel Francesco Bacco.',
+        s2M2Label: '02 · Il Nome Classico', s2M2Text: 'Il nome italiano di Bacco.',
+        sideTabMonogram: 'Monogramma', sideTabFront: 'Fronte', sideTabRear: 'Retro / Lato', sideTabUnderbrim: 'Sotto Visiera',
+        sideBadgeMonogram: 'Dettaglio Monogramma — Vista di Riferimento',
+        sideBadgeFront: 'Vista Frontale — Vista di Riferimento',
+        sideBadgeRear: 'Retro e Fibbia — Vista di Riferimento',
+        sideBadgeUnderbrim: 'Sotto la Visiera e Interno — Vista di Riferimento',
+        zoomDescMonogram: 'Emblema circolare BACCO in rilievo color oro al centro del pannello frontale.',
+        zoomDescFront: 'Corona strutturata bordeaux e profilo della visiera in vista frontale.',
+        zoomDescRear: 'Apertura posteriore ad arco con cinturino regolabile e fibbia color oro.',
+        zoomDescUnderbrim: 'Bacco, uva, foglie di vite e un leone sotto la visiera dall’Inno Omerico VII.',
+        s4Eyebrow: 'IV — L’Oggetto, Da Vicino',
+        s4Title: 'Aureus Cap,<br /><em>nel dettaglio.</em>',
+        s4Placeholder: 'Aureus Cap — Render di Sviluppo / Segnaposto Visivo',
+        s4Loaded: 'Aureus Cap — Studio 3D Interattivo',
+        tabExterior: 'Esterno Bordeaux', tabMonogram: 'Monogramma Color Oro', tabBrim: 'Bordo Visiera', tabStrap: 'Cinturino e Chiusura',
+        studyExteriorTitle: 'Esterno Bordeaux', studyExteriorDesc: 'Profilo strutturato a sei pannelli in profondo bordeaux con impunture tonali.',
+        studyMonogramTitle: 'Monogramma Color Oro', studyMonogramDesc: 'Emblema circolare BACCO in rilievo color oro al centro del pannello frontale.',
+        studyBrimTitle: 'Bordo Visiera', studyBrimDesc: 'Profilo curvo della visiera rifinito con bordino esterno color oro.',
+        studyStrapTitle: 'Cinturino e Chiusura', studyStrapDesc: 'Apertura posteriore ad arco con cinturino regolabile e fibbia color oro.',
+        dragCue: 'Trascina lo spazio 3D per ruotare', resetView: 'Reimposta', loadModel: 'Carica .GLB/.FBX', exportGlb: 'Esporta .GLB',
+        s5Eyebrow: 'V — Il Primo Capitolo',
+        s5Title: '300 esemplari<br /><em>numerati.</em>',
+        s5Copy: 'Aureus Cap inaugura BACCO Heritage come primo capitolo. I numeri 1–50 sono attualmente disponibili in preordine.',
+        s5Total: 'su 300 esemplari', s5LegendOpen: 'Preordine Attuale (1–50)', s5LegendSeries: 'Edizione Primo Capitolo',
+        s6Eyebrow: 'VI — Prossimi Capitoli',
+        s6Title: 'Il carattere,<br /><em>svelato.</em>',
+        s6Copy: 'Prenota Aureus Cap tra i numeri 1–50 del primo capitolo e segui i prossimi capitoli di BACCO Heritage.',
+        s6Cta: 'Preordina Aureus Cap (1–50)', s6UpcomingLabel: 'Capitoli Futuri',
+        upTrousers: 'Pantaloni', upJacket: 'Giacca', upPolo: 'Polo',
+        s6Follow: 'Segui i prossimi capitoli su baccoheritage.com'
+      }
+    };
+
+    const sideOrder = ['monogram', 'front', 'rear', 'underbrim'];
+    let currentLang = 'en', activeSide = 'monogram', activeStudy = 'exterior';
+
+    const sideSpecs = {
+      monogram:  { file: './cap-monogram.jpg',  badgeKey: 'sideBadgeMonogram',  descKey: 'zoomDescMonogram' },
+      front:     { file: './cap-front.jpg',     badgeKey: 'sideBadgeFront',     descKey: 'zoomDescFront' },
+      rear:      { file: './cap-rear.jpg',      badgeKey: 'sideBadgeRear',      descKey: 'zoomDescRear' },
+      underbrim: { file: './cap-underbrim.jpg', badgeKey: 'sideBadgeUnderbrim', descKey: 'zoomDescUnderbrim' }
+    };
+
+    function paintSideArtwork(ctx, w, h, side) {
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.43, w * 0.06, w * 0.5, h * 0.48, w * 0.6);
+      bg.addColorStop(0, '#3e0c14'); bg.addColorStop(1, '#0c0809');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      const crim = ctx.createRadialGradient(w * 0.47, h * 0.38, w * 0.04, w * 0.5, h * 0.46, w * 0.33);
+      crim.addColorStop(0, '#7c1724'); crim.addColorStop(0.65, '#4b0912'); crim.addColorStop(1, '#260409');
+      const gold = ctx.createLinearGradient(w * 0.28, h * 0.23, w * 0.72, h * 0.63);
+      gold.addColorStop(0, '#f4d998'); gold.addColorStop(0.5, '#c79546'); gold.addColorStop(1, '#ebd08f');
+
+      const sx = w / 640, sy = h / 608;
+      ctx.save();
+      ctx.scale(sx, sy);
+
+      if (side === 'monogram') {
+        ctx.fillStyle = crim; ctx.fillRect(120, 90, 400, 428);
+        ctx.strokeStyle = gold; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(320, 285, 92, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = gold; ctx.font = '600 54px "Cormorant Garamond", serif'; ctx.textAlign = 'center';
+        ctx.fillText('B', 320, 244); ctx.fillText('C A C', 320, 302); ctx.fillText('O', 320, 362);
+      } else if (side === 'front') {
+        ctx.fillStyle = crim;
+        ctx.beginPath(); ctx.arc(320, 305, 140, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(320, 315, 170, 52, 0, 0, Math.PI); ctx.fill();
+        ctx.strokeStyle = gold; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(320, 315, 170, 52, 0, 0.04, Math.PI - 0.04); ctx.stroke();
+        ctx.beginPath(); ctx.arc(320, 240, 24, 0, Math.PI * 2); ctx.stroke();
+      } else if (side === 'rear') {
+        ctx.fillStyle = crim;
+        ctx.beginPath(); ctx.arc(320, 305, 140, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#0d0809';
+        ctx.beginPath(); ctx.arc(320, 315, 56, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#4a0b13'; ctx.fillRect(250, 304, 140, 22);
+        ctx.strokeStyle = gold; ctx.lineWidth = 4; ctx.strokeRect(302, 302, 36, 26);
+      } else {
+        ctx.fillStyle = crim; ctx.strokeStyle = gold; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(320, 265, 195, 130, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#33060c';
+        ctx.beginPath(); ctx.arc(320, 325, 145, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#d7ccb6'; ctx.lineWidth = 10;
+        for (let a = 0.25; a <= 0.85; a += 0.2) {
+          ctx.beginPath(); ctx.moveTo(320, 325); ctx.lineTo(320 + Math.cos(a * Math.PI) * 140, 325 + Math.sin(a * Math.PI) * 140); ctx.stroke();
+        }
+        ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(320, 325, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e5c385'; ctx.font = 'italic 400 20px "Cormorant Garamond", serif'; ctx.textAlign = 'center';
+        ctx.fillText('Bacchus · Grapes · Vine Leaves · Lion', 320, 200);
+      }
+      ctx.restore();
+    }
+
+    function drawSideFallback(side) {
+      const c = document.getElementById('side-fallback-canvas');
+      if (c) {
+        c.width = 640; c.height = 608;
+        paintSideArtwork(c.getContext('2d'), 640, 608, side);
+      }
+      const zc = document.getElementById('stage3-zoom-fallback');
+      if (zc) {
+        zc.width = 760; zc.height = 620;
+        paintSideArtwork(zc.getContext('2d'), 760, 620, side);
+      }
+    }
+
+    function updateSideGallery(side) {
+      activeSide = side;
+      const spec = sideSpecs[side] || sideSpecs.monogram;
+      drawSideFallback(side);
+
+      const img = document.getElementById('side-photo-img');
+      if (img) {
+        img.style.opacity = '0';
+        img.onload = () => { img.style.opacity = '1'; };
+        img.onerror = () => { img.style.opacity = '0'; };
+        img.src = spec.file;
+      }
+
+      const zoomImg = document.getElementById('stage3-zoom-img');
+      if (zoomImg) {
+        zoomImg.style.opacity = '0';
+        zoomImg.onload = () => { zoomImg.style.opacity = '1'; };
+        zoomImg.onerror = () => { zoomImg.style.opacity = '0'; };
+        zoomImg.src = spec.file;
+      }
+
+      const badge = document.getElementById('side-caption-badge');
+      if (badge) badge.textContent = i18n[currentLang][spec.badgeKey];
+
+      const zoomDesc = document.getElementById('stage3-zoom-desc');
+      if (zoomDesc) zoomDesc.textContent = i18n[currentLang][spec.descKey];
+
+      document.querySelectorAll('.side-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.side === side));
+    }
+
+    function stepSideImage(delta) {
+      const idx = sideOrder.indexOf(activeSide);
+      const nextIdx = (idx + delta + sideOrder.length) % sideOrder.length;
+      updateSideGallery(sideOrder[nextIdx]);
+    }
+
+    document.querySelectorAll('.side-tab').forEach((tab) => tab.addEventListener('click', () => updateSideGallery(tab.dataset.side)));
+    document.getElementById('stage3-prev-btn').addEventListener('click', () => stepSideImage(-1));
+    document.getElementById('stage3-next-btn').addEventListener('click', () => stepSideImage(1));
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const dict = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => { if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n]; });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { if (dict[el.dataset.i18nHtml] !== undefined) el.innerHTML = dict[el.dataset.i18nHtml]; });
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      const statusBadge = document.getElementById('model-status-badge');
+      if (statusBadge && customModelLoaded) statusBadge.textContent = dict.s4Loaded;
+      updateSideGallery(activeSide);
+      updateStudyDisplay();
+    }
+
+    function updateStudyDisplay() {
+      const d = i18n[currentLang];
+      const map = {
+        exterior: [d.studyExteriorTitle, d.studyExteriorDesc],
+        monogram: [d.studyMonogramTitle, d.studyMonogramDesc],
+        brim: [d.studyBrimTitle, d.studyBrimDesc],
+        strap: [d.studyStrapTitle, d.studyStrapDesc]
+      };
+      const [title, desc] = map[activeStudy] || map.exterior;
+      document.getElementById('study-title').textContent = title;
+      document.getElementById('study-desc').textContent = desc;
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
+    updateSideGallery('monogram');
+
+    /* Hero Logo Shrink + Fixed Hero Description Strict Fade-Out + End Hero-Position Sit */
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const brandMark = document.getElementById('brand-mark');
+    const siteHeader = document.getElementById('site-header');
+    const heroCaption = document.getElementById('hero-caption');
+    const heroScrollCue = document.getElementById('hero-scroll-cue');
+
+    function updateHeroTransition(progress) {
+      if (!brandMark) return;
+      const baseWidth = brandMark.offsetWidth || 420;
+      const isDesktop = window.innerWidth > 960;
+      const dockX = Math.min(56, Math.max(20, window.innerWidth * 0.04));
+      const dockY = 12;
+      const dockScale = (isDesktop ? 150 : 112) / baseWidth;
+
+      // Exact same hero logo position & scale as the initial hero view
+      const heroX = (window.innerWidth - baseWidth) / 2;
+      const heroY = window.innerHeight * (isDesktop ? 0.11 : 0.10);
+      const endHeroX = heroX;
+      const endHeroY = heroY;
+      const endHeroScale = 1.0;
+
+      if (prefersReducedMotion) {
+        brandMark.style.transform = `translate3d(${dockX}px, ${dockY}px, 0) scale(${dockScale.toFixed(4)})`;
+        return;
+      }
+
+      const tLogo = THREE.MathUtils.clamp(progress / 0.12, 0, 1);
+      const easeLogo = tLogo < 0.5 ? 4 * tLogo * tLogo * tLogo : 1 - Math.pow(-2 * tLogo + 2, 3) / 2;
+
+      const tEnd = THREE.MathUtils.clamp((progress - 0.86) / 0.14, 0, 1);
+      const easeEnd = tEnd < 0.5 ? 4 * tEnd * tEnd * tEnd : 1 - Math.pow(-2 * tEnd + 2, 3) / 2;
+
+      let x = THREE.MathUtils.lerp(heroX, dockX, easeLogo);
+      let y = THREE.MathUtils.lerp(heroY, dockY, easeLogo);
+      let scale = THREE.MathUtils.lerp(1.0, dockScale, easeLogo);
+
+      if (tEnd > 0) {
+        x = THREE.MathUtils.lerp(x, endHeroX, easeEnd);
+        y = THREE.MathUtils.lerp(y, endHeroY, easeEnd);
+        scale = THREE.MathUtils.lerp(scale, endHeroScale, easeEnd);
+      }
+
+      brandMark.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      if (siteHeader) {
+        const bgOp = Math.max(0, (easeLogo - 0.35) / 0.65) * (1 - easeEnd);
+        siteHeader.style.setProperty('--header-bg-opacity', bgOp.toFixed(2));
+      }
+
+      const tDesc = THREE.MathUtils.clamp(progress / 0.065, 0, 1);
+      const descOpacity = Math.max(0, 1 - (1 - Math.pow(1 - tDesc, 2)));
+      if (heroCaption) {
+        heroCaption.style.opacity = descOpacity.toFixed(3);
+        heroCaption.style.visibility = descOpacity <= 0.01 ? 'hidden' : 'visible';
+      }
+      if (heroScrollCue) {
+        const cueOp = Math.max(0, 1 - tDesc * 1.5);
+        heroScrollCue.style.opacity = cueOp.toFixed(3);
+        heroScrollCue.style.visibility = cueOp <= 0.01 ? 'hidden' : 'visible';
+      }
+    }
+
+    /* Section III Choreography: Scrolls Normally Like Stage 1 & 2, Zooms Directly From Stage 3 Image + Smooth Turn */
+    const stage3Section = document.getElementById('stage-3');
+    const stage3Card = document.getElementById('stage3-card');
+    const stage3Frame = document.getElementById('stage3-card-frame');
+    const stage3DimBackdrop = document.getElementById('stage3-dim-backdrop');
+    const stage3ZoomStage = document.getElementById('stage3-zoom-stage');
+    const stage3ZoomBox = document.getElementById('stage3-zoom-box');
+    let stage3TurnYaw = 0;
+
+    function updateStage3ZoomChoreography() {
+      if (!stage3Section || !stage3Card || !stage3Frame || !stage3ZoomStage || !stage3ZoomBox || !stage3DimBackdrop) return;
+      if (prefersReducedMotion) {
+        stage3DimBackdrop.style.opacity = '0';
+        stage3DimBackdrop.style.visibility = 'hidden';
+        stage3ZoomStage.style.opacity = '0';
+        stage3ZoomStage.style.visibility = 'hidden';
+        stage3ZoomStage.classList.remove('is-interactive');
+        return;
+      }
+
+      const vh = window.innerHeight || 1;
+      const vw = window.innerWidth || 1;
+      const secRect = stage3Section.getBoundingClientRect();
+      const frameRect = stage3Frame.getBoundingClientRect();
+
+      const targetW = Math.min(760, vw * 0.88);
+      const targetH = Math.min(vh * 0.66, 620);
+      const targetLeft = (vw - targetW) / 2;
+      const targetTop = (vh - targetH) / 2;
+
+      // Start zooming smoothly once the #3 image enters the lower half of the viewport
+      const zoomStartTop = vh * 0.54;
+      const zoomEndTop = vh * 0.24;
+      const rawZoomT = THREE.MathUtils.clamp((zoomStartTop - frameRect.top) / Math.max(1, zoomStartTop - zoomEndTop), 0, 1);
+      const zoomEase = 1 - Math.pow(1 - rawZoomT, 2.6);
+
+      // Slow fade-out as scrolling progresses toward the bottom of #stage-3
+      const fadeOutT = THREE.MathUtils.clamp((vh * 0.25 - secRect.bottom) / (vh * 0.45) + 1, 0, 1);
+      const exitProgress = THREE.MathUtils.clamp((vh * 0.65 - secRect.bottom) / (vh * 0.35), 0, 1);
+      const slowFadeOut = 1 - (exitProgress * exitProgress * (3 - 2 * exitProgress));
+
+      const showZoom = rawZoomT > 0.01 && slowFadeOut > 0.01;
+      const finalOpacity = showZoom ? Math.min(1, rawZoomT * 2.2) * slowFadeOut : 0;
+
+      // Subtle turn/tilt on the zoomed image as it zooms and scrolls past #3
+      const turnAngle = - exitProgress * 6;
+
+      const curLeft = THREE.MathUtils.lerp(frameRect.left, targetLeft, zoomEase);
+      const curTop = THREE.MathUtils.lerp(frameRect.top, targetTop, zoomEase);
+      const curW = THREE.MathUtils.lerp(Math.max(120, frameRect.width), targetW, zoomEase);
+      const curH = THREE.MathUtils.lerp(Math.max(110, frameRect.height), targetH, zoomEase);
+
+      stage3ZoomBox.style.width = `${curW.toFixed(1)}px`;
+      stage3ZoomBox.style.height = `${curH.toFixed(1)}px`;
+      stage3ZoomBox.style.transform = `translate3d(${curLeft.toFixed(1)}px, ${curTop.toFixed(1)}px, 0) rotate(${turnAngle.toFixed(2)}deg)`;
+
+      stage3DimBackdrop.style.opacity = (finalOpacity * 1).toFixed(3);
+      stage3DimBackdrop.style.visibility = finalOpacity > 0.015 ? 'visible' : 'hidden';
+
+      stage3ZoomStage.style.opacity = finalOpacity.toFixed(3);
+      stage3ZoomStage.style.visibility = finalOpacity > 0.015 ? 'visible' : 'hidden';
+      stage3ZoomStage.classList.toggle('is-interactive', finalOpacity > 0.45);
+
+      // Smoothly turn the 3D cap along with #3 zoom
+      stage3TurnYaw = zoomEase * 0.48 + exitProgress * 0.35;
+    }
+
+    updateHeroTransition(0);
+
+    /* Three.js Transparent Scene */
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 40);
+
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const roomEnv = new RoomEnvironment();
+    scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
+    scene.environmentIntensity = 0.72;
+    roomEnv.dispose();
+
+    const keyLight = new THREE.DirectionalLight(0xf6ead7, 1.55); keyLight.position.set(3.2, 4.8, 4.0); scene.add(keyLight);
+    const bordeauxFill = new THREE.PointLight(0x7c1522, 1.45, 14); bordeauxFill.position.set(-3.4, 1.2, 2.4); scene.add(bordeauxFill);
+    const goldRim = new THREE.SpotLight(0xe5c385, 2.3, 14, Math.PI / 5, 0.65); goldRim.position.set(0.5, 3.4, -3.8); scene.add(goldRim);
+    const underbrimLight = new THREE.PointLight(0xf2d9ab, 0.0, 6.0); underbrimLight.position.set(0.0, -0.95, 1.95); scene.add(underbrimLight);
+
+    function createCrownTextures() {
+      const w = 1536, h = 768;
+      const aC = document.createElement('canvas'); aC.width = w; aC.height = h; const aCtx = aC.getContext('2d');
+      const bC = document.createElement('canvas'); bC.width = w; bC.height = h; const bCtx = bC.getContext('2d');
+      aCtx.fillStyle = '#5d0d17'; aCtx.fillRect(0, 0, w, h); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const rib = ((x + y) % 8) < 4;
+          aCtx.fillStyle = rib ? 'rgba(115, 20, 32, 0.26)' : 'rgba(42, 4, 9, 0.28)'; aCtx.fillRect(x, y, 2, 2);
+          const bv = rib ? 156 : 102; bCtx.fillStyle = `rgb(${bv},${bv},${bv})`; bCtx.fillRect(x, y, 2, 2);
+        }
+      }
+      for (let k = 0; k < 6; k++) {
+        const sx = (k / 6) * w;
+        aCtx.fillStyle = 'rgba(28, 3, 6, 0.55)'; aCtx.fillRect(sx - 2, 0, 4, h);
+        bCtx.fillStyle = '#383838'; bCtx.fillRect(sx - 2, 0, 4, h);
+        [-9, 9].forEach((ox) => {
+          aCtx.strokeStyle = '#8d1e2c'; aCtx.lineWidth = 1.6; aCtx.setLineDash([5, 4]);
+          aCtx.beginPath(); aCtx.moveTo(sx + ox, 0); aCtx.lineTo(sx + ox, h * 0.96); aCtx.stroke();
+          bCtx.strokeStyle = '#d4d4d4'; bCtx.lineWidth = 1.6; bCtx.setLineDash([5, 4]);
+          bCtx.beginPath(); bCtx.moveTo(sx + ox, 0); bCtx.lineTo(sx + ox, h * 0.96); bCtx.stroke();
+        });
+      }
+      const bandY = h * 0.935;
+      aCtx.setLineDash([6, 4]); bCtx.setLineDash([6, 4]);
+      aCtx.strokeStyle = '#8d1e2c'; bCtx.strokeStyle = '#d4d4d4';
+      aCtx.beginPath(); aCtx.moveTo(0, bandY); aCtx.lineTo(w, bandY); aCtx.stroke();
+      bCtx.beginPath(); bCtx.moveTo(0, bandY); bCtx.lineTo(w, bandY); bCtx.stroke();
+      const map = new THREE.CanvasTexture(aC); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.anisotropy = 8;
+      const bumpMap = new THREE.CanvasTexture(bC); bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.anisotropy = 8;
+      return { map, bumpMap };
+    }
+
+    function createBrimTopTextures() {
+      const w = 1024, h = 512;
+      const aC = document.createElement('canvas'); aC.width = w; aC.height = h; const aCtx = aC.getContext('2d');
+      const bC = document.createElement('canvas'); bC.width = w; bC.height = h; const bCtx = bC.getContext('2d');
+      aCtx.fillStyle = '#5d0d17'; aCtx.fillRect(0, 0, w, h); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const rib = ((x + y) % 8) < 4;
+          aCtx.fillStyle = rib ? 'rgba(115, 20, 32, 0.25)' : 'rgba(42, 4, 9, 0.27)'; aCtx.fillRect(x, y, 2, 2);
+          const bv = rib ? 152 : 104; bCtx.fillStyle = `rgb(${bv},${bv},${bv})`; bCtx.fillRect(x, y, 2, 2);
+        }
+      }
+      [0.32, 0.44, 0.56, 0.68, 0.80].forEach((vRow) => {
+        const y = vRow * h;
+        aCtx.strokeStyle = '#8f1f2d'; aCtx.lineWidth = 2; aCtx.setLineDash([7, 5]);
+        aCtx.beginPath(); aCtx.moveTo(0, y); aCtx.lineTo(w, y); aCtx.stroke();
+        bCtx.strokeStyle = '#dadada'; bCtx.lineWidth = 2; bCtx.setLineDash([7, 5]);
+        bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(w, y); bCtx.stroke();
+      });
+      const map = new THREE.CanvasTexture(aC); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+      const bumpMap = new THREE.CanvasTexture(bC); bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.anisotropy = 8;
+      return { map, bumpMap };
+    }
+
+    function createInteriorTexture() {
+      const w = 1536, h = 768;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3b070e'; ctx.fillRect(0, 0, w, h);
+      for (let k = 0; k < 6; k++) { const sx = (k / 6) * w; ctx.fillStyle = '#d7ccb6'; ctx.fillRect(sx - 14, 0, 28, h * 0.90); }
+      ctx.fillStyle = '#4c0a13'; ctx.fillRect(0, h * 0.87, w, h * 0.13);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCircularMonogramTexture() {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const ctx = c.getContext('2d');
+      function draw() {
+        ctx.clearRect(0, 0, 1024, 1024);
+        const grad = ctx.createLinearGradient(200, 160, 824, 864);
+        grad.addColorStop(0, '#c6994e'); grad.addColorStop(0.32, '#f5deaa'); grad.addColorStop(0.65, '#c79647'); grad.addColorStop(1, '#ecd093');
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = grad;
+        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
+        ctx.font = '600 265px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('B', 512, 265); ctx.fillText('C', 325, 495); ctx.fillText('C', 699, 495);
+        ctx.font = '600 225px "Cormorant Garamond", Georgia, serif'; ctx.fillText('A', 512, 505);
+        ctx.font = '600 275px "Cormorant Garamond", Georgia, serif'; ctx.fillText('O', 512, 745);
+      }
+      draw();
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); tex.needsUpdate = true; });
+      return tex;
+    }
+
+    function createUnderbrimIllustrationTexture() {
+      const w = 2048, h = 1024;
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 100, w * 0.5, h * 0.45, 1100);
+      bg.addColorStop(0, '#5a0e18'); bg.addColorStop(0.65, '#3b0810'); bg.addColorStop(1, '#220409');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#cfa256'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const sx = 480 + i * 210, sy = 260 + Math.sin(i * 1.1) * 55;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(sx + 60, sy - 65, sx + 125, sy + 45, sx + 175, sy - 20); ctx.stroke();
+      }
+      function drawGrapeCluster(gx, gy, scale = 1) {
+        ctx.save(); ctx.translate(gx, gy); ctx.scale(scale, scale);
+        [[-26,0],[0,0],[26,0],[-38,22],[-13,22],[13,22],[38,22],[-25,44],[0,44],[25,44],[-13,66],[13,66],[0,88]].forEach(([bx, by]) => {
+          const rg = ctx.createRadialGradient(bx - 4, by - 4, 2, bx, by, 14);
+          rg.addColorStop(0, '#96425b'); rg.addColorStop(0.55, '#59162d'); rg.addColorStop(1, '#260712');
+          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(bx, by, 13.5, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+      function drawVineLeaf(lx, ly, scale, rot) {
+        ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot); ctx.scale(scale, scale);
+        const lg = ctx.createLinearGradient(-50, -50, 50, 50);
+        lg.addColorStop(0, '#b59445'); lg.addColorStop(0.5, '#7c6b2d'); lg.addColorStop(1, '#4f441c');
+        ctx.fillStyle = lg; ctx.strokeStyle = '#d4b363'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 48); ctx.lineTo(-42, 16); ctx.lineTo(-58, -20); ctx.lineTo(-22, -14);
+        ctx.lineTo(0, -60); ctx.lineTo(22, -14); ctx.lineTo(58, -20); ctx.lineTo(42, 16);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      drawVineLeaf(420, 480, 1.35, -0.4); drawVineLeaf(560, 295, 1.25, -0.2); drawVineLeaf(770, 260, 1.2, 0.2);
+      drawVineLeaf(1020, 430, 1.3, -0.15); drawVineLeaf(1270, 290, 1.25, 0.35); drawVineLeaf(1580, 380, 1.3, 0.45);
+      drawGrapeCluster(510, 470, 1.15); drawGrapeCluster(690, 310, 1.05); drawGrapeCluster(1030, 490, 1.25); drawGrapeCluster(1255, 390, 0.95);
+
+      ctx.save(); ctx.translate(680, 585);
+      const skinGrad = ctx.createRadialGradient(-20, -40, 20, 0, 0, 210);
+      skinGrad.addColorStop(0, '#f1dcc2'); skinGrad.addColorStop(0.55, '#c79871'); skinGrad.addColorStop(1, '#5d3624');
+      ctx.fillStyle = skinGrad;
+      ctx.beginPath(); ctx.moveTo(-175, 195); ctx.bezierCurveTo(-130, 95, -55, 55, 10, 48); ctx.bezierCurveTo(60, 45, 95, 78, 125, 130); ctx.lineTo(155, 195); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-48, 56); ctx.bezierCurveTo(-66, -15, -58, -95, 5, -118); ctx.bezierCurveTo(58, -126, 86, -86, 88, -50);
+      ctx.lineTo(106, -30); ctx.lineTo(88, -18); ctx.lineTo(92, -4); ctx.lineTo(82, 16); ctx.bezierCurveTo(60, 40, 20, 56, -48, 56); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#29170f';
+      [[-45,-78],[-62,-42],[-58,-5],[-24,-108],[12,-116],[48,-102]].forEach(([cx,cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+      drawGrapeCluster(665, 420, 0.75);
+
+      ctx.save(); ctx.translate(1410, 565);
+      const maneGrad = ctx.createRadialGradient(-20, -20, 40, 0, 0, 240);
+      maneGrad.addColorStop(0, '#d99645'); maneGrad.addColorStop(0.6, '#8c4b1a'); maneGrad.addColorStop(1, '#3b1908');
+      ctx.fillStyle = maneGrad;
+      ctx.beginPath(); ctx.moveTo(-115, 160); ctx.bezierCurveTo(-150, 75, -135, -45, -60, -115); ctx.bezierCurveTo(25, -175, 165, -145, 220, -35); ctx.bezierCurveTo(255, 55, 235, 155, 195, 200); ctx.lineTo(-95, 200); ctx.closePath(); ctx.fill();
+      const furGrad = ctx.createLinearGradient(-155, -70, 55, 65);
+      furGrad.addColorStop(0, '#f0c98a'); furGrad.addColorStop(0.6, '#c4833b'); furGrad.addColorStop(1, '#6f3e15');
+      ctx.fillStyle = furGrad;
+      ctx.beginPath(); ctx.moveTo(-12, -92); ctx.bezierCurveTo(-78, -94, -125, -56, -145, -14); ctx.lineTo(-165, 10);
+      ctx.bezierCurveTo(-165, 36, -138, 52, -104, 54); ctx.bezierCurveTo(-60, 58, -10, 40, 20, -4); ctx.bezierCurveTo(32, -45, 20, -88, -12, -92); ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createGoldDustTexture() {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64; const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, 'rgba(246, 234, 210, 1)'); g.addColorStop(0.35, 'rgba(229, 195, 133, 0.65)'); g.addColorStop(1, 'rgba(229, 195, 133, 0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createContactShadowTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 120);
+      g.addColorStop(0, 'rgba(0, 0, 0, 0.55)'); g.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)'); g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const crownTex = createCrownTextures(), brimTex = createBrimTopTextures(), interiorTex = createInteriorTexture();
+    const monogramTex = createCircularMonogramTexture(), underbrimTex = createUnderbrimIllustrationTexture();
+    const matCrownExterior = new THREE.MeshStandardMaterial({ map: crownTex.map, bumpMap: crownTex.bumpMap, bumpScale: 0.012, roughness: 0.76, metalness: 0.04 });
+    const matBrimTop = new THREE.MeshStandardMaterial({ map: brimTex.map, bumpMap: brimTex.bumpMap, bumpScale: 0.010, roughness: 0.76, metalness: 0.04 });
+    const matCrownInterior = new THREE.MeshStandardMaterial({ map: interiorTex, roughness: 0.85, metalness: 0.03 });
+    const matBordeauxSolid = new THREE.MeshStandardMaterial({ color: 0x560C16, roughness: 0.78, metalness: 0.04 });
+    const matAntiqueGold = new THREE.MeshStandardMaterial({ color: 0xd9b166, roughness: 0.22, metalness: 0.90 });
+    const matUnderbrimArt = new THREE.MeshStandardMaterial({ map: underbrimTex, roughness: 0.62, metalness: 0.12 });
+    const matMonogram = new THREE.MeshStandardMaterial({ map: monogramTex, transparent: true, alphaTest: 0.12, roughness: 0.22, metalness: 0.90 });
+
+    const bgModelRoot = new THREE.Group(); scene.add(bgModelRoot);
+    const capRoot = new THREE.Group();
+    const capInspect = new THREE.Group();
+    let activeCapGroup = new THREE.Group();
+    activeCapGroup.name = 'AureusCap'; activeCapGroup.position.z = -0.32;
+    capInspect.add(activeCapGroup); capRoot.add(capInspect); scene.add(capRoot);
+
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 3.0),
+      new THREE.MeshBasicMaterial({
+        map: createContactShadowTexture(),
+        transparent: true,
+        depthWrite: false,
+        opacity: 0
+     })
+    );
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.set(0, -0.22, 0.05);
+capRoot.add(contactShadow);
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.set(0, -0.22, 0.05);
+    capRoot.add(contactShadow);
+
+    function buildCrownGeometry(scaleRadius = 1.0, reverseWinding = false) {
+      const segU = 96, segV = 36, rx = 1.0 * scaleRadius, rz = 1.12 * scaleRadius, ry = 0.88 * scaleRadius;
+      const positions = [], uvs = [], indices = [], rimPoints = [];
+      for (let j = 0; j <= segV; j++) {
+        const vNorm = j / segV;
+        for (let i = 0; i <= segU; i++) {
+          const uNorm = i / segU, theta = uNorm * Math.PI * 2;
+          const rearFactor = Math.max(0, -Math.cos(theta) - 0.72) / 0.28;
+          const phi = vNorm * ((Math.PI * 0.5) - Math.sin(Math.min(1, rearFactor) * Math.PI * 0.5) * 0.40);
+          const seam = Math.pow(Math.abs(Math.sin(theta * 3.0)), 0.3);
+          const rMod = 1.0 - (1.0 - seam) * 0.015 * Math.sin(phi);
+          const px = rx * rMod * Math.sin(phi) * Math.sin(theta);
+          const py = ry * rMod * Math.cos(phi);
+          const pz = rz * rMod * Math.sin(phi) * Math.cos(theta);
+          positions.push(px, py, pz); uvs.push(uNorm, 1.0 - vNorm);
+          if (j === segV && !reverseWinding) rimPoints.push(new THREE.Vector3(px, py, pz));
+        }
+      }
+      for (let j = 0; j < segV; j++) {
+        for (let i = 0; i < segU; i++) {
+          const a = j * (segU + 1) + i, b = a + 1, c = (j + 1) * (segU + 1) + i, d = c + 1;
+          if (!reverseWinding) indices.push(a, c, b, b, c, d); else indices.push(a, b, c, b, d, c);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices); geo.computeVertexNormals();
+      return { geo, rimPoints };
+    }
+
+    const extCrown = buildCrownGeometry(1.0, false);
+    const intCrown = buildCrownGeometry(0.976, true);
+    const rimBinding = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(extCrown.rimPoints, true), 96, 0.016, 10, true), matBordeauxSolid);
+    activeCapGroup.add(new THREE.Mesh(extCrown.geo, matCrownExterior), new THREE.Mesh(intCrown.geo, matCrownInterior), rimBinding);
+
+    const topButton = new THREE.Mesh(new THREE.SphereGeometry(0.068, 24, 16), matBordeauxSolid);
+    topButton.scale.set(1, 0.55, 1); topButton.position.set(0, 0.885, 0);
+    const innerButton = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 12), matAntiqueGold);
+    innerButton.scale.set(1, 0.5, 1); innerButton.position.set(0, 0.855, 0);
+    activeCapGroup.add(topButton, innerButton);
+
+    const eyeletGeo = new THREE.TorusGeometry(0.024, 0.008, 10, 24), eyeletHoleGeo = new THREE.CircleGeometry(0.017, 16), matDarkHole = new THREE.MeshStandardMaterial({ color: 0x160306, roughness: 0.95 });
+    for (let k = 0; k < 6; k++) {
+      const ang = (k + 0.5) * (Math.PI / 3), phi = 0.54;
+      const ex = 1.003 * Math.sin(phi) * Math.sin(ang), ey = 0.883 * Math.cos(phi), ez = 1.123 * Math.sin(phi) * Math.cos(ang);
+      const eyelet = new THREE.Mesh(eyeletGeo, matBordeauxSolid);
+      eyelet.position.set(ex, ey, ez); eyelet.lookAt(ex * 2, ey * 2.2, ez * 2);
+      const hole = new THREE.Mesh(eyeletHoleGeo, matDarkHole); hole.position.z = -0.002;
+      eyelet.add(hole); activeCapGroup.add(eyelet);
+    }
+
+    const emblemGroup = new THREE.Group(); emblemGroup.position.set(0, 0.38, 1.028); emblemGroup.rotation.x = -0.34;
+    const emblemRing = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.011, 16, 64), matAntiqueGold); emblemRing.scale.set(1, 1, 0.72);
+    const lettersGeo = new THREE.PlaneGeometry(0.285, 0.285);
+    for (let layer = 0; layer < 4; layer++) {
+      const m = new THREE.Mesh(lettersGeo, matMonogram);
+      m.position.z = 0.002 + layer * 0.0025;
+      emblemGroup.add(m);
+    }
+    emblemGroup.add(emblemRing); activeCapGroup.add(emblemGroup);
+
+    (function addBrim() {
+      const segU = 64, segV = 22, maxAngle = 0.37 * Math.PI, halfThick = 0.017;
+      const topPos = [], botPos = [], uvsTop = [], uvsBot = [], idxTop = [], idxBot = [], edgePoints = [];
+      function pt(uNorm, vNorm) {
+        const s = uNorm * 2.0 - 1.0, theta = s * maxAngle, ext = 0.94 * Math.pow(Math.cos(s * Math.PI * 0.5), 0.72), rOut = vNorm * ext;
+        return { x: Math.sin(theta) + Math.sin(theta * 0.68) * rOut * 0.72, y: 0.015 - 0.15 * (s * s) * Math.pow(vNorm, 0.85) - 0.055 * Math.pow(vNorm, 1.35), z: 1.12 * Math.cos(theta) + Math.cos(theta * 0.45) * rOut };
+      }
+      for (let j = 0; j <= segV; j++) {
+        const vNorm = j / segV;
+        for (let i = 0; i <= segU; i++) {
+          const uNorm = i / segU, p = pt(uNorm, vNorm), taper = halfThick * (1.0 - 0.35 * vNorm);
+          topPos.push(p.x, p.y + taper, p.z); botPos.push(p.x, p.y - taper, p.z);
+          uvsTop.push(uNorm, vNorm); uvsBot.push(uNorm, 1.0 - vNorm);
+          if (j === segV) edgePoints.push(new THREE.Vector3(p.x, p.y - 0.003, p.z));
+        }
+      }
+      for (let j = 0; j < segV; j++) {
+        for (let i = 0; i < segU; i++) {
+          const a = j * (segU + 1) + i, b = a + 1, c = (j + 1) * (segU + 1) + i, d = c + 1;
+          idxTop.push(a, c, b, b, c, d); idxBot.push(a, b, c, b, d, c);
+        }
+      }
+      const gT = new THREE.BufferGeometry(); gT.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3)); gT.setAttribute('uv', new THREE.Float32BufferAttribute(uvsTop, 2)); gT.setIndex(idxTop); gT.computeVertexNormals();
+      const gB = new THREE.BufferGeometry(); gB.setAttribute('position', new THREE.Float32BufferAttribute(botPos, 3)); gB.setAttribute('uv', new THREE.Float32BufferAttribute(uvsBot, 2)); gB.setIndex(idxBot); gB.computeVertexNormals();
+      const gE = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePoints), 64, 0.013, 12, false);
+      activeCapGroup.add(new THREE.Mesh(gT, matBrimTop), new THREE.Mesh(gB, matUnderbrimArt), new THREE.Mesh(gE, matAntiqueGold));
+    })();
+
+    (function addRearStrap() {
+      const pts = [];
+      for (let i = 0; i <= 20; i++) { const ang = Math.PI + ((i / 20) - 0.5) * 0.64; pts.push(new THREE.Vector3(1.005 * Math.sin(ang), 0.075, 1.125 * Math.cos(ang))); }
+      const strap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.028, 8, false), matBordeauxSolid); strap.scale.set(1, 1.55, 1);
+      const buckle = new THREE.Group(); buckle.position.set(0.08, 0.075, -1.14); buckle.rotation.y = -0.08;
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.022), matAntiqueGold); topBar.position.y = 0.048;
+      const botBar = topBar.clone(); botBar.position.y = -0.048;
+      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.11, 0.022), matAntiqueGold); leftBar.position.x = -0.048;
+      const rightBar = leftBar.clone(); rightBar.position.x = 0.048;
+      const prong = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.012, 0.014), matAntiqueGold); prong.position.set(0.01, 0, -0.008);
+      const keeper = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.105, 0.068), matBordeauxSolid); keeper.position.set(0.115, 0, 0.012);
+      buckle.add(topBar, botBar, leftBar, rightBar, prong, keeper); activeCapGroup.add(strap, buckle);
+    })();
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+    const gltfLoader = new GLTFLoader(); gltfLoader.setDRACOLoader(dracoLoader);
+    const fbxLoader = new FBXLoader();
+
+    function mountCustomModel(object3D) {
+      const box = new THREE.Box3().setFromObject(object3D), size = new THREE.Vector3(), center = new THREE.Vector3();
+      box.getSize(size); box.getCenter(center);
+      const scale = 2.4 / (Math.max(size.x, size.y, size.z) || 1);
+      const wrapper = new THREE.Group();
+      object3D.position.sub(center); object3D.position.y += size.y * 0.12;
+      wrapper.add(object3D); wrapper.scale.setScalar(scale);
+      wrapper.traverse((child) => {
+        if (child.isMesh && child.material) {
+          child.material.color.set('#7A121D');
+          (Array.isArray(child.material) ? child.material : [child.material]).forEach((m) => { if ('envMapIntensity' in m) m.envMapIntensity = 0.88; });
+        }
+      });
+      capInspect.remove(activeCapGroup); activeCapGroup = wrapper; capInspect.add(activeCapGroup);
+      customModelLoaded = true;
+      const badge = document.getElementById('model-status-badge');
+      if (badge) badge.textContent = i18n[currentLang].s4Loaded;
+    }
+
+    function tryAutoLoadGlb(url, onFound) {
+      fetch(url, { method: 'HEAD' }).then((res) => { if (res.ok) onFound(url); }).catch(() => {});
+    }
+
+    tryAutoLoadGlb(MODEL_CONFIG.capGlbUrl, (url) => gltfLoader.load(url, (gltf) => mountCustomModel(gltf.scene)));
+    tryAutoLoadGlb(MODEL_CONFIG.bgGlbUrl, (url) => gltfLoader.load(url, (gltf) => { gltf.scene.position.set(0, -1.2, -3.2); bgModelRoot.add(gltf.scene); }));
+
+    const fileInput = document.getElementById('model-file-input');
+    document.getElementById('load-model-btn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const url = URL.createObjectURL(file);
+      if (file.name.toLowerCase().endsWith('.fbx')) fbxLoader.load(url, (fbx) => { mountCustomModel(fbx); URL.revokeObjectURL(url); });
+      else gltfLoader.load(url, (gltf) => { mountCustomModel(gltf.scene); URL.revokeObjectURL(url); });
+    });
+
+    const dustPositions = new Float32Array(150 * 3);
+    for (let i = 0; i < 150; i++) {
+      dustPositions[i * 3] = (Math.random() - 0.5) * 9.5; dustPositions[i * 3 + 1] = (Math.random() - 0.4) * 6.5; dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 8.0;
+    }
+    const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: createGoldDustTexture(), color: 0xe5c385, size: 0.042, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(dustPoints);
+
+    const cameraPosCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.00, 0.44, 2.70), new THREE.Vector3(0.28, 0.50, 3.22), new THREE.Vector3(0.48, 0.56, 3.00),
+      new THREE.Vector3(0.24, 0.48, 3.22), new THREE.Vector3(0.00, 0.44, 3.34), new THREE.Vector3(0.14, -0.32, 3.12),
+      new THREE.Vector3(0.18, -0.92, 2.76), new THREE.Vector3(-1.40, -0.05, 2.86), new THREE.Vector3(-2.30, 0.90, 2.26),
+      new THREE.Vector3(0.20, 1.20, 3.30), new THREE.Vector3(2.55, 0.38, 2.16), new THREE.Vector3(1.85, 0.70, 3.15),
+      new THREE.Vector3(0.85, 0.80, 3.72)
+    ], false, 'centripetal');
+
+    const cameraTargetCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.00, 0.22, 0.12), new THREE.Vector3(0.00, 0.28, 0.18), new THREE.Vector3(0.00, 0.34, 0.24),
+      new THREE.Vector3(0.00, 0.32, 0.20), new THREE.Vector3(0.00, 0.30, 0.18), new THREE.Vector3(0.00, 0.14, 0.52),
+      new THREE.Vector3(0.00, 0.04, 0.82), new THREE.Vector3(0.00, 0.16, 0.32), new THREE.Vector3(0.00, 0.22, 0.00),
+      new THREE.Vector3(0.00, 0.24, 0.04), new THREE.Vector3(0.00, 0.24, 0.08), new THREE.Vector3(0.00, 0.22, 0.04),
+      new THREE.Vector3(0.00, 0.20, 0.00)
+    ], false, 'centripetal');
+
+    const capDesktopOffsetCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.00, -0.13, 0), new THREE.Vector3(0.24, -0.14, 0), new THREE.Vector3(0.44, 0.00, 0),
+      new THREE.Vector3(0.00, 0.02, 0), new THREE.Vector3(-0.44, 0.02, 0), new THREE.Vector3(0.04, 0.04, 0),
+      new THREE.Vector3(0.48, 0.05, 0), new THREE.Vector3(0.02, 0.03, 0), new THREE.Vector3(-0.44, 0.02, 0),
+      new THREE.Vector3(0.02, 0.01, 0), new THREE.Vector3(0.46, 0.00, 0), new THREE.Vector3(0.24, 0.16, 0),
+      new THREE.Vector3(0.00, 0.34, 0)
+    ], false, 'centripetal');
+
+    const scrollState = { progress: 0 }, tempCapOffset = new THREE.Vector3();
+
+    function updateResponsiveCapFraming(t) {
+      if (window.innerWidth > 960) {
+        capRoot.scale.setScalar(0.68);
+        capDesktopOffsetCurve.getPoint(t, tempCapOffset);
+        capRoot.position.lerp(tempCapOffset, 0.075);
+      } else {
+        capRoot.scale.setScalar(Math.min(0.58, Math.max(0.38, camera.aspect * 0.88)));
+        const mobileY = t < 0.16 ? THREE.MathUtils.lerp(-0.26, 0.34, t / 0.16) : 0.34;
+        tempCapOffset.set(0.0, mobileY, 0.0);
+        capRoot.position.lerp(tempCapOffset, 0.075);
+      }
+    }
+
+    let mouseX = 0, mouseY = 0, dragYawTarget = 0, dragPitchTarget = 0, dragYawCurrent = 0, dragPitchCurrent = 0, studyYawOffset = 0, studyPitchOffset = 0;
+    let isDragging = false, dragLockIntent = null, startX = 0, startY = 0, lastX = 0, lastY = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      if (!prefersReducedMotion) { mouseX = (e.clientX / window.innerWidth) * 2 - 1; mouseY = (e.clientY / window.innerHeight) * 2 - 1; }
+      if (!isDragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (dragLockIntent === null && e.pointerType === 'touch') {
+        const tdx = Math.abs(e.clientX - startX), tdy = Math.abs(e.clientY - startY);
+        if (tdx + tdy > 8) dragLockIntent = tdx > tdy * 1.25 ? 'rotate' : 'scroll';
+      }
+      if (dragLockIntent === 'scroll') return;
+      dragYawTarget += dx * 0.0085;
+      dragPitchTarget = THREE.MathUtils.clamp(dragPitchTarget + dy * 0.0055, -0.52, 0.52);
+      lastX = e.clientX; lastY = e.clientY;
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', (e) => { isDragging = true; dragLockIntent = e.pointerType === 'touch' ? null : 'rotate'; startX = lastX = e.clientX; startY = lastY = e.clientY; });
+    window.addEventListener('pointerup', () => { isDragging = false; dragLockIntent = null; });
+    window.addEventListener('pointercancel', () => { isDragging = false; dragLockIntent = null; });
+
+    const studyPresets = { exterior: { yaw: 0, pitch: 0 }, monogram: { yaw: 0.72, pitch: -0.04 }, brim: { yaw: 0.45, pitch: 0.16 }, strap: { yaw: 2.68, pitch: 0.08 } };
+    document.querySelectorAll('.study-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeStudy = tab.dataset.study;
+        document.querySelectorAll('.study-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+        const p = studyPresets[activeStudy] || studyPresets.exterior;
+        studyYawOffset = p.yaw; studyPitchOffset = p.pitch; dragYawTarget = 0; dragPitchTarget = 0;
+        updateStudyDisplay();
+      });
+    });
+
+    document.getElementById('reset-view-btn').addEventListener('click', () => {
+      dragYawTarget = 0; dragPitchTarget = 0; studyYawOffset = 0; studyPitchOffset = 0; activeStudy = 'exterior';
+      document.querySelectorAll('.study-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.study === 'exterior'));
+      updateStudyDisplay();
+    });
+
+    document.getElementById('export-glb-btn').addEventListener('click', () => {
+      const btn = document.getElementById('export-glb-btn'), prev = btn.textContent;
+      btn.textContent = '...';
+      new GLTFExporter().parse(activeCapGroup, (res) => {
+        const url = URL.createObjectURL(new Blob([res], { type: 'model/gltf-binary' }));
+        const a = document.createElement('a'); a.href = url; a.download = 'aureus-cap.glb'; a.click();
+        URL.revokeObjectURL(url); btn.textContent = prev;
+      }, () => { btn.textContent = prev; }, { binary: true });
+    });
+
+    gsap.registerPlugin(ScrollTrigger);
+    const sections = gsap.utils.toArray('.stage-section'), navItems = document.querySelectorAll('.chapter-nav-item'), mobileProgressFill = document.getElementById('mobile-progress-fill');
+    const setActiveChapter = (idx) => navItems.forEach((item, i) => item.classList.toggle('is-active', i === idx));
+
+    let lenis = null;
+    if (!prefersReducedMotion) {
+      lenis = new Lenis({ duration: 1.55, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, touchMultiplier: 1.3 });
+      lenis.on('scroll', () => {
+        ScrollTrigger.update();
+        if (scrollState.progress < 0.56 || scrollState.progress > 0.78) {
+          studyYawOffset = THREE.MathUtils.lerp(studyYawOffset, 0, 0.06);
+          studyPitchOffset = THREE.MathUtils.lerp(studyPitchOffset, 0, 0.06);
+          if (!isDragging) { dragYawTarget = THREE.MathUtils.lerp(dragYawTarget, 0, 0.05); dragPitchTarget = THREE.MathUtils.lerp(dragPitchTarget, 0, 0.05); }
+        }
+      });
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+
+      gsap.to(scrollState, {
+        progress: 1, ease: 'none',
+        scrollTrigger: {
+          trigger: '#scroll-journey', start: 'top top', end: 'bottom bottom', scrub: 1.0,
+          onUpdate: (s) => { if (mobileProgressFill) mobileProgressFill.style.transform = `scaleX(${s.progress})`; }
+        }
+      });
+
+      sections.forEach((sec, idx) => {
+        ScrollTrigger.create({ trigger: sec, start: 'top center', end: 'bottom center', onEnter: () => setActiveChapter(idx), onEnterBack: () => setActiveChapter(idx) });
+        const card = sec.querySelector('.editorial-card');
+        if (card) gsap.from(card, { y: 26, opacity: 0, duration: 1.1, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 80%', once: true } });
+      });
+    } else {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.dataset.stage || 0);
+            setActiveChapter(idx); scrollState.progress = (idx + 1) / 6;
+            if (mobileProgressFill) mobileProgressFill.style.transform = `scaleX(${scrollState.progress})`;
+          }
+        });
+      }, { threshold: 0.45 });
+      sections.forEach((sec) => obs.observe(sec));
+    }
+
+    document.querySelectorAll('.chapter-nav-item, .brand-mark').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const el = document.querySelector(btn.dataset.target || btn.getAttribute('href'));
+        if (!el) return;
+        e.preventDefault();
+        if (lenis && !prefersReducedMotion) lenis.scrollTo(el, { duration: 1.5 });
+        else el.scrollIntoView({ behavior: 'auto' });
+      });
+    });
+
+    const tempPos = new THREE.Vector3(), tempTarget = new THREE.Vector3(), smoothedTarget = new THREE.Vector3(), clock = new THREE.Clock();
+    let smoothedProgress = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime(), targetProgress = THREE.MathUtils.clamp(scrollState.progress, 0, 1);
+      smoothedProgress = prefersReducedMotion ? targetProgress : THREE.MathUtils.lerp(smoothedProgress, targetProgress, 0.085);
+
+      updateHeroTransition(smoothedProgress);
+      updateStage3ZoomChoreography();
+
+      cameraPosCurve.getPoint(smoothedProgress, tempPos);
+      cameraTargetCurve.getPoint(smoothedProgress, tempTarget);
+
+      const px = prefersReducedMotion ? 0 : mouseX * 0.075, py = prefersReducedMotion ? 0 : -mouseY * 0.04;
+      camera.position.lerp(tempPos.set(tempPos.x + px, tempPos.y + py, tempPos.z), prefersReducedMotion ? 0.35 : 0.085);
+      smoothedTarget.lerp(tempTarget, prefersReducedMotion ? 0.35 : 0.085);
+      camera.lookAt(smoothedTarget);
+
+      updateResponsiveCapFraming(smoothedProgress);
+
+      dragYawCurrent = THREE.MathUtils.lerp(dragYawCurrent, dragYawTarget + studyYawOffset + stage3TurnYaw, 0.08);
+      dragPitchCurrent = THREE.MathUtils.lerp(dragPitchCurrent, dragPitchTarget + studyPitchOffset, 0.08);
+      capInspect.rotation.y = dragYawCurrent; capInspect.rotation.x = dragPitchCurrent;
+
+      if (!prefersReducedMotion) { activeCapGroup.position.y = Math.sin(elapsed * 0.85) * 0.014; dustPoints.rotation.y = elapsed * 0.015; }
+      underbrimLight.intensity = THREE.MathUtils.lerp(underbrimLight.intensity, Math.max(0, 1.0 - Math.abs(smoothedProgress - 0.5) / 0.16) * 2.4, 0.08);
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      updateHeroTransition(smoothedProgress);
+      updateStage3ZoomChoreography();
+    });
+
+    cameraPosCurve.getPoint(0, camera.position);
+    cameraTargetCurve.getPoint(0, smoothedTarget);
+    camera.lookAt(smoothedTarget);
+    updateStage3ZoomChoreography();
+    animate();
+
+    const hideVeil = () => { const v = document.getElementById('entry-veil'); if (v) setTimeout(() => v.classList.add('is-hidden'), 320); };
+    if (document.readyState === 'complete') hideVeil(); else window.addEventListener('load', hideVeil);
+  </script>
+</body>
+</html>
