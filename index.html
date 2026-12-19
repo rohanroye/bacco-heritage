@@ -342,10 +342,7 @@
       position: relative;
     }
 
-    .stage-section--stage3 {
-      min-height: 135vh;
-      align-items: center;
-    }
+    .stage-section--stage3 { min-height: 135vh; align-items: center; }
 
     .stage-section:last-of-type {
       min-height: 105vh;
@@ -467,9 +464,7 @@
       will-change: opacity;
     }
 
-    .stage3-zoom-stage.is-interactive {
-      pointer-events: auto;
-    }
+    .stage3-zoom-stage.is-interactive { pointer-events: auto; }
 
     .stage3-zoom-box {
       position: fixed;
@@ -515,10 +510,7 @@
       transition: color 0.25s ease, transform 0.25s var(--ease-out-expo);
     }
 
-    .stage3-arrow-btn:hover {
-      color: var(--ivory);
-    }
-
+    .stage3-arrow-btn:hover { color: var(--ivory); }
     .stage3-arrow-btn--prev { left: 0.5rem; }
     .stage3-arrow-btn--next { right: 0.5rem; }
 
@@ -899,6 +891,13 @@
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
     const MODEL_CONFIG = { capGlbUrl: './aureus-cap.glb', bgGlbUrl: './bg-scene.glb' };
+    const TUNED_LOOK = {
+      exposure: 0.95,
+      envIntensity: 0.35,
+      materialColors: {
+        capFabric: '#e00000'
+      }
+    };
     let customModelLoaded = false;
 
     if (new URLSearchParams(window.location.search).get('studio') === '1') {
@@ -1195,7 +1194,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = TUNED_LOOK.exposure;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -1205,7 +1204,7 @@
     pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
     scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = TUNED_LOOK.envIntensity;
     roomEnv.dispose();
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); scene.add(ambientLight);
@@ -1234,6 +1233,18 @@
     const gltfLoader = new GLTFLoader(); gltfLoader.setDRACOLoader(dracoLoader);
     const fbxLoader = new FBXLoader();
 
+    function applyTunedMaterialColors(rootObj) {
+      rootObj.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((mat) => {
+          if (!mat || !mat.color || !mat.name) return;
+          const hex = TUNED_LOOK.materialColors[mat.name];
+          if (hex) mat.color.set(hex);
+        });
+      });
+    }
+
     function mountCustomModel(object3D) {
       const box = new THREE.Box3().setFromObject(object3D), size = new THREE.Vector3(), center = new THREE.Vector3();
       box.getSize(size); box.getCenter(center);
@@ -1241,6 +1252,7 @@
       const wrapper = new THREE.Group();
       object3D.position.sub(center); object3D.position.y += size.y * 0.12;
       wrapper.add(object3D); wrapper.scale.setScalar(scale);
+      applyTunedMaterialColors(wrapper);
 
       capInspect.remove(activeCapGroup); activeCapGroup = wrapper; capInspect.add(activeCapGroup);
       customModelLoaded = true;
