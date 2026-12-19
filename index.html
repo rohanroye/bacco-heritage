@@ -1533,6 +1533,7 @@
     const capInspect = new THREE.Group();
     let activeCapGroup = new THREE.Group();
     activeCapGroup.name = 'AureusCap'; activeCapGroup.position.z = -0.32;
+    activeCapGroup.visible = false; // Keep the procedural demo hidden; show only the uploaded GLB.
     capInspect.add(activeCapGroup); capRoot.add(capInspect); scene.add(capRoot);
 
     const contactShadow = new THREE.Mesh(
@@ -1667,12 +1668,8 @@ capRoot.add(contactShadow);
       const wrapper = new THREE.Group();
       object3D.position.sub(center); object3D.position.y += size.y * 0.12;
       wrapper.add(object3D); wrapper.scale.setScalar(scale);
-      wrapper.traverse((child) => {
-        if (child.isMesh && child.material) {
-          child.material.color.set('#FFFFFF');
-          (Array.isArray(child.material) ? child.material : [child.material]).forEach((m) => { if ('envMapIntensity' in m) m.envMapIntensity = 0.88; });
-        }
-      });
+      // Preserve the uploaded GLB's original material colors, textures, and PBR settings.
+
       capInspect.remove(activeCapGroup); activeCapGroup = wrapper; capInspect.add(activeCapGroup);
       customModelLoaded = true;
       const badge = document.getElementById('model-status-badge');
