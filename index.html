@@ -1195,7 +1195,7 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -1205,30 +1205,13 @@
     pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
     scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-    scene.environmentIntensity = 0.72;
+    scene.environmentIntensity = 0.45;
     roomEnv.dispose();
 
-    const keyLight = new THREE.DirectionalLight(0xf6ead7, 1.55); keyLight.position.set(3.2, 4.8, 4.0); scene.add(keyLight);
-    const bordeauxFill = new THREE.PointLight(0x7c1522, 1.45, 14); bordeauxFill.position.set(-3.4, 1.2, 2.4); scene.add(bordeauxFill);
-    const goldRim = new THREE.SpotLight(0xe5c385, 2.3, 14, Math.PI / 5, 0.65); goldRim.position.set(0.5, 3.4, -3.8); scene.add(goldRim);
-    const underbrimLight = new THREE.PointLight(0xf2d9ab, 0.0, 6.0); underbrimLight.position.set(0.0, -0.95, 1.95); scene.add(underbrimLight);
-
-    function gradeLoadedModelMaterials(root) {
-      root.traverse((obj) => {
-        if (!obj.isMesh || !obj.material) return;
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((mat) => {
-          if (!mat.color) return;
-          const hsl = {};
-          mat.color.getHSL(hsl);
-          const isGold = hsl.h > 0.06 && hsl.h < 0.16 && (mat.metalness ?? 0) > 0.45;
-          if (!isGold) {
-            mat.color.multiplyScalar(0.68);
-          }
-          mat.needsUpdate = true;
-        });
-      });
-    }
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4); scene.add(ambientLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35); keyLight.position.set(3.2, 4.8, 4.0); scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.55); fillLight.position.set(-3.4, 1.2, 2.4); scene.add(fillLight);
+    const underbrimLight = new THREE.PointLight(0xffffff, 0.0, 6.0); underbrimLight.position.set(0.0, -0.95, 1.95); scene.add(underbrimLight);
 
     function createGoldDustTexture() {
       const c = document.createElement('canvas'); c.width = 64; c.height = 64; const ctx = c.getContext('2d');
@@ -1257,7 +1240,6 @@
       const scale = 2.4 / (Math.max(size.x, size.y, size.z) || 1);
       const wrapper = new THREE.Group();
       object3D.position.sub(center); object3D.position.y += size.y * 0.12;
-      gradeLoadedModelMaterials(object3D);
       wrapper.add(object3D); wrapper.scale.setScalar(scale);
 
       capInspect.remove(activeCapGroup); activeCapGroup = wrapper; capInspect.add(activeCapGroup);
@@ -1457,7 +1439,7 @@
       capInspect.rotation.y = dragYawCurrent; capInspect.rotation.x = dragPitchCurrent;
 
       if (!prefersReducedMotion) { activeCapGroup.position.y = Math.sin(elapsed * 0.85) * 0.014; dustPoints.rotation.y = elapsed * 0.015; }
-      underbrimLight.intensity = THREE.MathUtils.lerp(underbrimLight.intensity, Math.max(0, 1.0 - Math.abs(smoothedProgress - 0.5) / 0.16) * 2.4, 0.08);
+      underbrimLight.intensity = THREE.MathUtils.lerp(underbrimLight.intensity, Math.max(0, 1.0 - Math.abs(smoothedProgress - 0.5) / 0.16) * 1.4, 0.08);
       renderer.render(scene, camera);
     }
 
