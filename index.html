@@ -98,7 +98,6 @@
       background: radial-gradient(circle at 50% 45%, rgba(10, 8, 8, 0.04) 0%, rgba(5, 7, 9, 0.58) 100%);
     }
 
-    /* 50% Black Overlay Dimmer for Section III Zoom Focus */
     .stage3-dim-backdrop {
       position: fixed;
       inset: 0;
@@ -225,7 +224,6 @@
       outline: none;
     }
 
-    /* Fixed Hero Description (Strictly Fades Out in Place, Never Scrolls Up) */
     .hero-caption-fixed {
       position: fixed;
       left: 50%;
@@ -429,32 +427,16 @@
       background: #0d0809;
     }
 
-    .side-fallback-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
     .side-photo-img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
       display: block;
       background: #0d0809;
       transition: opacity 0.35s ease;
-    }
-
-    .side-caption-overlay {
-      position: absolute;
-      left: 0.6rem;
-      bottom: 0.6rem;
-      z-index: 2;
-      font-size: 0.58rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold-light);
-      padding: 0.24rem 0.55rem;
-      background: rgba(10, 8, 8, 0.82);
-      border: 1px solid var(--gold-hairline);
     }
 
     .sides-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.75rem; }
@@ -475,7 +457,6 @@
 
     .side-tab.is-active, .side-tab:hover { border-color: var(--gold-light); color: var(--gold-light); background: rgba(74, 17, 25, 0.5); }
 
-    /* Zoomed Product Image Stage (Zooms From #stage3-card-frame to Center, Just Image + Plain Arrows + Bottom Desc on 50% Black BG) */
     .stage3-zoom-stage {
       position: fixed;
       inset: 0;
@@ -504,18 +485,15 @@
       will-change: transform, width, height;
     }
 
-    .stage3-zoom-fallback,
     .stage3-zoom-img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-    }
-
-    .stage3-zoom-img {
-      object-fit: cover;
+      object-fit: contain;
       object-position: center;
+      padding: 1rem 2.75rem;
       z-index: 1;
       transition: opacity 0.35s ease;
     }
@@ -543,22 +521,6 @@
 
     .stage3-arrow-btn--prev { left: 0.5rem; }
     .stage3-arrow-btn--next { right: 0.5rem; }
-
-    .stage3-bottom-desc {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 3;
-      padding: 0.85rem 1.2rem;
-      background: rgba(0, 0, 0, 0.5);
-      border-top: 1px solid rgba(199, 155, 86, 0.24);
-      font-size: 0.88rem;
-      line-height: 1.5;
-      color: var(--ivory);
-      font-weight: 300;
-      text-align: center;
-    }
 
     .slot-badge {
       display: inline-block;
@@ -674,6 +636,7 @@
         width: 100%; max-width: 540px; margin: 0 auto; padding: 1.35rem 1.25rem;
         background: rgba(8, 10, 12, 0.85);
       }
+      .stage3-zoom-img { padding: 0.75rem 2.3rem; }
       .stage3-arrow-btn { font-size: 1.45rem; }
     }
 
@@ -740,13 +703,9 @@
 
   <div class="stage3-zoom-stage" id="stage3-zoom-stage" aria-hidden="true">
     <div class="stage3-zoom-box" id="stage3-zoom-box">
-      <canvas id="stage3-zoom-fallback" class="stage3-zoom-fallback" aria-hidden="true"></canvas>
       <img id="stage3-zoom-img" class="stage3-zoom-img" src="./cap-monogram.jpg" alt="Aureus Cap zoomed view" />
-
       <button type="button" class="stage3-arrow-btn stage3-arrow-btn--prev" id="stage3-prev-btn" aria-label="Previous image">&#8592;</button>
       <button type="button" class="stage3-arrow-btn stage3-arrow-btn--next" id="stage3-next-btn" aria-label="Next image">&#8594;</button>
-
-      <p class="stage3-bottom-desc" id="stage3-zoom-desc" data-i18n="zoomDescMonogram">The circular monogram brings the BACCO name into view.</p>
     </div>
   </div>
 
@@ -754,7 +713,6 @@
     <svg class="header-logo" viewBox="0 0 420 132" role="img" aria-label="BACCO Heritage"><use href="#bacco-heritage-logo" /></svg>
   </a>
 
-  <!-- Fixed Hero Description (Strictly Fades Out in Place on Scroll) -->
   <div class="hero-caption-fixed" id="hero-caption">
     <p class="hero-desc" data-i18n="heroDesc">The first BACCO Heritage piece: a bordeaux cap carrying a personal name and a myth beneath its brim.</p>
     <p class="hero-subline">Forma bonum fragile est.</p>
@@ -834,9 +792,7 @@
       <article class="editorial-card editorial-card--wide" id="stage3-card">
         <div class="sides-gallery" id="stage3-card-gallery">
           <div class="sides-frame" id="stage3-card-frame">
-            <canvas id="side-fallback-canvas" class="side-fallback-canvas" aria-hidden="true"></canvas>
             <img id="side-photo-img" class="side-photo-img" src="./cap-monogram.jpg" alt="Aureus Cap monogram view" />
-            <span class="side-caption-overlay" id="side-caption-badge" data-i18n="sideBadgeMonogram">A family signature, cast in gold.</span>
           </div>
 
           <div class="sides-tabs" role="tablist" aria-label="Aureus Cap side views">
@@ -978,14 +934,6 @@
         s2M1Label: '01 · The Family Name', s2M1Text: 'The surname of founder Angel Francesco Bacco.',
         s2M2Label: '02 · The Classical Name', s2M2Text: 'In Italian, BACCO is Bacchus—the Roman god of wine.',
         sideTabMonogram: 'Monogram', sideTabFront: 'Front', sideTabRear: 'Rear / Side', sideTabUnderbrim: 'Underbrim',
-        sideBadgeMonogram: 'A family signature, cast in gold.',
-        sideBadgeFront: 'Bordeaux Imperiale, seen from the front.',
-        sideBadgeRear: 'The details continue around the cap.',
-        sideBadgeUnderbrim: 'Beneath the brim, the story turns to myth.',
-        zoomDescMonogram: 'The circular monogram brings the BACCO name into view.',
-        zoomDescFront: 'Deep bordeaux gives the cap its defining character.',
-        zoomDescRear: 'A genuine leather strap adjusts the fit at the back.',
-        zoomDescUnderbrim: 'Beneath the brim, Bacchus and the lion emerge among grapes and vine leaves—a scene inspired by Homeric Hymn VII.',
         s4Eyebrow: 'IV — The Object, Up Close',
         s4Title: 'A closer look at<br /><em>Aureus Cap.</em>',
         s4Placeholder: 'Aureus Cap — Development Render / Visual Placeholder',
@@ -1019,14 +967,6 @@
         s2M1Label: '01 · Il Cognome', s2M1Text: 'Il cognome del fondatore Angel Francesco Bacco.',
         s2M2Label: '02 · Il Nome Classico', s2M2Text: 'In italiano, BACCO è Bacco, dio romano del vino.',
         sideTabMonogram: 'Monogramma', sideTabFront: 'Fronte', sideTabRear: 'Retro / Lato', sideTabUnderbrim: 'Sotto Visiera',
-        sideBadgeMonogram: 'Dettaglio Monogramma — Vista di Riferimento',
-        sideBadgeFront: 'Vista Frontale — Vista di Riferimento',
-        sideBadgeRear: 'Retro e Fibbia — Vista di Riferimento',
-        sideBadgeUnderbrim: 'Sotto la Visiera e Interno — Vista di Riferimento',
-        zoomDescMonogram: 'Il monogramma circolare porta in primo piano il nome BACCO.',
-        zoomDescFront: 'Il bordeaux profondo definisce il carattere del berretto.',
-        zoomDescRear: 'Un cinturino in vera pelle permette di regolare la vestibilità.',
-        zoomDescUnderbrim: 'Sotto la visiera, Bacco e il leone emergono tra uva e foglie di vite: una scena ispirata all’Inno Omerico VII.',
         s4Eyebrow: 'IV — L’Oggetto, Da Vicino',
         s4Title: 'Aureus Cap,<br /><em>nel dettaglio.</em>',
         s4Placeholder: 'Aureus Cap — Render di Sviluppo / Segnaposto Visivo',
@@ -1054,79 +994,15 @@
     let currentLang = 'en', activeSide = 'monogram', activeStudy = 'exterior';
 
     const sideSpecs = {
-      monogram:  { file: './cap-monogram.jpg',  badgeKey: 'sideBadgeMonogram',  descKey: 'zoomDescMonogram' },
-      front:     { file: './cap-front.jpg',     badgeKey: 'sideBadgeFront',     descKey: 'zoomDescFront' },
-      rear:      { file: './cap-rear.jpg',      badgeKey: 'sideBadgeRear',      descKey: 'zoomDescRear' },
-      underbrim: { file: './cap-underbrim.jpg', badgeKey: 'sideBadgeUnderbrim', descKey: 'zoomDescUnderbrim' }
+      monogram:  { file: './cap-monogram.jpg' },
+      front:     { file: './cap-front.jpg' },
+      rear:      { file: './cap-rear.jpg' },
+      underbrim: { file: './cap-underbrim.jpg' }
     };
-
-    function paintSideArtwork(ctx, w, h, side) {
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.43, w * 0.06, w * 0.5, h * 0.48, w * 0.6);
-      bg.addColorStop(0, '#3e0c14'); bg.addColorStop(1, '#0c0809');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-      const crim = ctx.createRadialGradient(w * 0.47, h * 0.38, w * 0.04, w * 0.5, h * 0.46, w * 0.33);
-      crim.addColorStop(0, '#7c1724'); crim.addColorStop(0.65, '#4b0912'); crim.addColorStop(1, '#260409');
-      const gold = ctx.createLinearGradient(w * 0.28, h * 0.23, w * 0.72, h * 0.63);
-      gold.addColorStop(0, '#f4d998'); gold.addColorStop(0.5, '#c79546'); gold.addColorStop(1, '#ebd08f');
-
-      const sx = w / 640, sy = h / 608;
-      ctx.save();
-      ctx.scale(sx, sy);
-
-      if (side === 'monogram') {
-        ctx.fillStyle = crim; ctx.fillRect(120, 90, 400, 428);
-        ctx.strokeStyle = gold; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.arc(320, 285, 92, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = gold; ctx.font = '600 54px "Cormorant Garamond", serif'; ctx.textAlign = 'center';
-        ctx.fillText('B', 320, 244); ctx.fillText('C A C', 320, 302); ctx.fillText('O', 320, 362);
-      } else if (side === 'front') {
-        ctx.fillStyle = crim;
-        ctx.beginPath(); ctx.arc(320, 305, 140, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(320, 315, 170, 52, 0, 0, Math.PI); ctx.fill();
-        ctx.strokeStyle = gold; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(320, 315, 170, 52, 0, 0.04, Math.PI - 0.04); ctx.stroke();
-        ctx.beginPath(); ctx.arc(320, 240, 24, 0, Math.PI * 2); ctx.stroke();
-      } else if (side === 'rear') {
-        ctx.fillStyle = crim;
-        ctx.beginPath(); ctx.arc(320, 305, 140, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#0d0809';
-        ctx.beginPath(); ctx.arc(320, 315, 56, Math.PI, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#4a0b13'; ctx.fillRect(250, 304, 140, 22);
-        ctx.strokeStyle = gold; ctx.lineWidth = 4; ctx.strokeRect(302, 302, 36, 26);
-      } else {
-        ctx.fillStyle = crim; ctx.strokeStyle = gold; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.ellipse(320, 265, 195, 130, 0, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#33060c';
-        ctx.beginPath(); ctx.arc(320, 325, 145, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#d7ccb6'; ctx.lineWidth = 10;
-        for (let a = 0.25; a <= 0.85; a += 0.2) {
-          ctx.beginPath(); ctx.moveTo(320, 325); ctx.lineTo(320 + Math.cos(a * Math.PI) * 140, 325 + Math.sin(a * Math.PI) * 140); ctx.stroke();
-        }
-        ctx.fillStyle = gold; ctx.beginPath(); ctx.arc(320, 325, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#e5c385'; ctx.font = 'italic 400 20px "Cormorant Garamond", serif'; ctx.textAlign = 'center';
-        ctx.fillText('Bacchus · Grapes · Vine Leaves · Lion', 320, 200);
-      }
-      ctx.restore();
-    }
-
-    function drawSideFallback(side) {
-      const c = document.getElementById('side-fallback-canvas');
-      if (c) {
-        c.width = 640; c.height = 608;
-        paintSideArtwork(c.getContext('2d'), 640, 608, side);
-      }
-      const zc = document.getElementById('stage3-zoom-fallback');
-      if (zc) {
-        zc.width = 760; zc.height = 620;
-        paintSideArtwork(zc.getContext('2d'), 760, 620, side);
-      }
-    }
 
     function updateSideGallery(side) {
       activeSide = side;
       const spec = sideSpecs[side] || sideSpecs.monogram;
-      drawSideFallback(side);
 
       const img = document.getElementById('side-photo-img');
       if (img) {
@@ -1143,12 +1019,6 @@
         zoomImg.onerror = () => { zoomImg.style.opacity = '0'; };
         zoomImg.src = spec.file;
       }
-
-      const badge = document.getElementById('side-caption-badge');
-      if (badge) badge.textContent = i18n[currentLang][spec.badgeKey];
-
-      const zoomDesc = document.getElementById('stage3-zoom-desc');
-      if (zoomDesc) zoomDesc.textContent = i18n[currentLang][spec.descKey];
 
       document.querySelectorAll('.side-tab').forEach((t) => t.classList.toggle('is-active', t.dataset.side === side));
     }
@@ -1196,7 +1066,6 @@
     document.querySelectorAll('.lang-btn').forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.lang)));
     updateSideGallery('monogram');
 
-    /* Hero Logo Shrink + Fixed Hero Description Strict Fade-Out + End Hero-Position Sit */
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const brandMark = document.getElementById('brand-mark');
     const siteHeader = document.getElementById('site-header');
@@ -1211,7 +1080,6 @@
       const dockY = 12;
       const dockScale = (isDesktop ? 150 : 112) / baseWidth;
 
-      // Exact same hero logo position & scale as the initial hero view
       const heroX = (window.innerWidth - baseWidth) / 2;
       const heroY = window.innerHeight * (isDesktop ? 0.11 : 0.10);
       const endHeroX = heroX;
@@ -1258,7 +1126,6 @@
       }
     }
 
-    /* Section III Choreography: Scrolls Normally Like Stage 1 & 2, Zooms Directly From Stage 3 Image + Smooth Turn */
     const stage3Section = document.getElementById('stage-3');
     const stage3Card = document.getElementById('stage3-card');
     const stage3Frame = document.getElementById('stage3-card-frame');
@@ -1283,27 +1150,23 @@
       const secRect = stage3Section.getBoundingClientRect();
       const frameRect = stage3Frame.getBoundingClientRect();
 
-      const targetW = Math.min(760, vw * 0.88);
-      const targetH = Math.min(vh * 0.66, 620);
+      const targetW = Math.min(920, vw * 0.9);
+      const targetH = Math.min(720, vh * 0.78);
       const targetLeft = (vw - targetW) / 2;
       const targetTop = (vh - targetH) / 2;
 
-      // Start zooming smoothly once the #3 image enters the lower half of the viewport
       const zoomStartTop = vh * 0.54;
       const zoomEndTop = vh * 0.24;
       const rawZoomT = THREE.MathUtils.clamp((zoomStartTop - frameRect.top) / Math.max(1, zoomStartTop - zoomEndTop), 0, 1);
       const zoomEase = 1 - Math.pow(1 - rawZoomT, 2.6);
 
-      // Slow fade-out as scrolling progresses toward the bottom of #stage-3
-      const fadeOutT = THREE.MathUtils.clamp((vh * 0.25 - secRect.bottom) / (vh * 0.45) + 1, 0, 1);
       const exitProgress = THREE.MathUtils.clamp((vh * 0.65 - secRect.bottom) / (vh * 0.35), 0, 1);
       const slowFadeOut = 1 - (exitProgress * exitProgress * (3 - 2 * exitProgress));
 
       const showZoom = rawZoomT > 0.01 && slowFadeOut > 0.01;
       const finalOpacity = showZoom ? Math.min(1, rawZoomT * 2.2) * slowFadeOut : 0;
 
-      // Subtle turn/tilt on the zoomed image as it zooms and scrolls past #3
-      const turnAngle = - exitProgress * 6;
+      const turnAngle = -exitProgress * 6;
 
       const curLeft = THREE.MathUtils.lerp(frameRect.left, targetLeft, zoomEase);
       const curTop = THREE.MathUtils.lerp(frameRect.top, targetTop, zoomEase);
@@ -1314,20 +1177,18 @@
       stage3ZoomBox.style.height = `${curH.toFixed(1)}px`;
       stage3ZoomBox.style.transform = `translate3d(${curLeft.toFixed(1)}px, ${curTop.toFixed(1)}px, 0) rotate(${turnAngle.toFixed(2)}deg)`;
 
-      stage3DimBackdrop.style.opacity = (finalOpacity * 1).toFixed(3);
+      stage3DimBackdrop.style.opacity = finalOpacity.toFixed(3);
       stage3DimBackdrop.style.visibility = finalOpacity > 0.015 ? 'visible' : 'hidden';
 
       stage3ZoomStage.style.opacity = finalOpacity.toFixed(3);
       stage3ZoomStage.style.visibility = finalOpacity > 0.015 ? 'visible' : 'hidden';
       stage3ZoomStage.classList.toggle('is-interactive', finalOpacity > 0.45);
 
-      // Smoothly turn the 3D cap along with #3 zoom
       stage3TurnYaw = zoomEase * 0.48 + exitProgress * 0.35;
     }
 
     updateHeroTransition(0);
 
-    /* Three.js Transparent Scene */
     const canvas = document.getElementById('webgl-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -1352,154 +1213,21 @@
     const goldRim = new THREE.SpotLight(0xe5c385, 2.3, 14, Math.PI / 5, 0.65); goldRim.position.set(0.5, 3.4, -3.8); scene.add(goldRim);
     const underbrimLight = new THREE.PointLight(0xf2d9ab, 0.0, 6.0); underbrimLight.position.set(0.0, -0.95, 1.95); scene.add(underbrimLight);
 
-    function createCrownTextures() {
-      const w = 1536, h = 768;
-      const aC = document.createElement('canvas'); aC.width = w; aC.height = h; const aCtx = aC.getContext('2d');
-      const bC = document.createElement('canvas'); bC.width = w; bC.height = h; const bCtx = bC.getContext('2d');
-      aCtx.fillStyle = '#5d0d17'; aCtx.fillRect(0, 0, w, h); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          const rib = ((x + y) % 8) < 4;
-          aCtx.fillStyle = rib ? 'rgba(115, 20, 32, 0.26)' : 'rgba(42, 4, 9, 0.28)'; aCtx.fillRect(x, y, 2, 2);
-          const bv = rib ? 156 : 102; bCtx.fillStyle = `rgb(${bv},${bv},${bv})`; bCtx.fillRect(x, y, 2, 2);
-        }
-      }
-      for (let k = 0; k < 6; k++) {
-        const sx = (k / 6) * w;
-        aCtx.fillStyle = 'rgba(28, 3, 6, 0.55)'; aCtx.fillRect(sx - 2, 0, 4, h);
-        bCtx.fillStyle = '#383838'; bCtx.fillRect(sx - 2, 0, 4, h);
-        [-9, 9].forEach((ox) => {
-          aCtx.strokeStyle = '#8d1e2c'; aCtx.lineWidth = 1.6; aCtx.setLineDash([5, 4]);
-          aCtx.beginPath(); aCtx.moveTo(sx + ox, 0); aCtx.lineTo(sx + ox, h * 0.96); aCtx.stroke();
-          bCtx.strokeStyle = '#d4d4d4'; bCtx.lineWidth = 1.6; bCtx.setLineDash([5, 4]);
-          bCtx.beginPath(); bCtx.moveTo(sx + ox, 0); bCtx.lineTo(sx + ox, h * 0.96); bCtx.stroke();
+    function gradeLoadedModelMaterials(root) {
+      root.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat) => {
+          if (!mat.color) return;
+          const hsl = {};
+          mat.color.getHSL(hsl);
+          const isGold = hsl.h > 0.06 && hsl.h < 0.16 && (mat.metalness ?? 0) > 0.45;
+          if (!isGold) {
+            mat.color.multiplyScalar(0.68);
+          }
+          mat.needsUpdate = true;
         });
-      }
-      const bandY = h * 0.935;
-      aCtx.setLineDash([6, 4]); bCtx.setLineDash([6, 4]);
-      aCtx.strokeStyle = '#8d1e2c'; bCtx.strokeStyle = '#d4d4d4';
-      aCtx.beginPath(); aCtx.moveTo(0, bandY); aCtx.lineTo(w, bandY); aCtx.stroke();
-      bCtx.beginPath(); bCtx.moveTo(0, bandY); bCtx.lineTo(w, bandY); bCtx.stroke();
-      const map = new THREE.CanvasTexture(aC); map.colorSpace = THREE.SRGBColorSpace; map.wrapS = THREE.RepeatWrapping; map.anisotropy = 8;
-      const bumpMap = new THREE.CanvasTexture(bC); bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.anisotropy = 8;
-      return { map, bumpMap };
-    }
-
-    function createBrimTopTextures() {
-      const w = 1024, h = 512;
-      const aC = document.createElement('canvas'); aC.width = w; aC.height = h; const aCtx = aC.getContext('2d');
-      const bC = document.createElement('canvas'); bC.width = w; bC.height = h; const bCtx = bC.getContext('2d');
-      aCtx.fillStyle = '#5d0d17'; aCtx.fillRect(0, 0, w, h); bCtx.fillStyle = '#808080'; bCtx.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          const rib = ((x + y) % 8) < 4;
-          aCtx.fillStyle = rib ? 'rgba(115, 20, 32, 0.25)' : 'rgba(42, 4, 9, 0.27)'; aCtx.fillRect(x, y, 2, 2);
-          const bv = rib ? 152 : 104; bCtx.fillStyle = `rgb(${bv},${bv},${bv})`; bCtx.fillRect(x, y, 2, 2);
-        }
-      }
-      [0.32, 0.44, 0.56, 0.68, 0.80].forEach((vRow) => {
-        const y = vRow * h;
-        aCtx.strokeStyle = '#8f1f2d'; aCtx.lineWidth = 2; aCtx.setLineDash([7, 5]);
-        aCtx.beginPath(); aCtx.moveTo(0, y); aCtx.lineTo(w, y); aCtx.stroke();
-        bCtx.strokeStyle = '#dadada'; bCtx.lineWidth = 2; bCtx.setLineDash([7, 5]);
-        bCtx.beginPath(); bCtx.moveTo(0, y); bCtx.lineTo(w, y); bCtx.stroke();
       });
-      const map = new THREE.CanvasTexture(aC); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-      const bumpMap = new THREE.CanvasTexture(bC); bumpMap.wrapS = THREE.RepeatWrapping; bumpMap.anisotropy = 8;
-      return { map, bumpMap };
-    }
-
-    function createInteriorTexture() {
-      const w = 1536, h = 768;
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
-      ctx.fillStyle = '#3b070e'; ctx.fillRect(0, 0, w, h);
-      for (let k = 0; k < 6; k++) { const sx = (k / 6) * w; ctx.fillStyle = '#d7ccb6'; ctx.fillRect(sx - 14, 0, 28, h * 0.90); }
-      ctx.fillStyle = '#4c0a13'; ctx.fillRect(0, h * 0.87, w, h * 0.13);
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    function createCircularMonogramTexture() {
-      const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const ctx = c.getContext('2d');
-      function draw() {
-        ctx.clearRect(0, 0, 1024, 1024);
-        const grad = ctx.createLinearGradient(200, 160, 824, 864);
-        grad.addColorStop(0, '#c6994e'); grad.addColorStop(0.32, '#f5deaa'); grad.addColorStop(0.65, '#c79647'); grad.addColorStop(1, '#ecd093');
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = grad;
-        ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 5;
-        ctx.font = '600 265px "Cormorant Garamond", Georgia, serif';
-        ctx.fillText('B', 512, 265); ctx.fillText('C', 325, 495); ctx.fillText('C', 699, 495);
-        ctx.font = '600 225px "Cormorant Garamond", Georgia, serif'; ctx.fillText('A', 512, 505);
-        ctx.font = '600 275px "Cormorant Garamond", Georgia, serif'; ctx.fillText('O', 512, 745);
-      }
-      draw();
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw(); tex.needsUpdate = true; });
-      return tex;
-    }
-
-    function createUnderbrimIllustrationTexture() {
-      const w = 2048, h = 1024;
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.35, 100, w * 0.5, h * 0.45, 1100);
-      bg.addColorStop(0, '#5a0e18'); bg.addColorStop(0.65, '#3b0810'); bg.addColorStop(1, '#220409');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = '#cfa256'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-      for (let i = 0; i < 6; i++) {
-        const sx = 480 + i * 210, sy = 260 + Math.sin(i * 1.1) * 55;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.bezierCurveTo(sx + 60, sy - 65, sx + 125, sy + 45, sx + 175, sy - 20); ctx.stroke();
-      }
-      function drawGrapeCluster(gx, gy, scale = 1) {
-        ctx.save(); ctx.translate(gx, gy); ctx.scale(scale, scale);
-        [[-26,0],[0,0],[26,0],[-38,22],[-13,22],[13,22],[38,22],[-25,44],[0,44],[25,44],[-13,66],[13,66],[0,88]].forEach(([bx, by]) => {
-          const rg = ctx.createRadialGradient(bx - 4, by - 4, 2, bx, by, 14);
-          rg.addColorStop(0, '#96425b'); rg.addColorStop(0.55, '#59162d'); rg.addColorStop(1, '#260712');
-          ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(bx, by, 13.5, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.restore();
-      }
-      function drawVineLeaf(lx, ly, scale, rot) {
-        ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot); ctx.scale(scale, scale);
-        const lg = ctx.createLinearGradient(-50, -50, 50, 50);
-        lg.addColorStop(0, '#b59445'); lg.addColorStop(0.5, '#7c6b2d'); lg.addColorStop(1, '#4f441c');
-        ctx.fillStyle = lg; ctx.strokeStyle = '#d4b363'; ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 48); ctx.lineTo(-42, 16); ctx.lineTo(-58, -20); ctx.lineTo(-22, -14);
-        ctx.lineTo(0, -60); ctx.lineTo(22, -14); ctx.lineTo(58, -20); ctx.lineTo(42, 16);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-      drawVineLeaf(420, 480, 1.35, -0.4); drawVineLeaf(560, 295, 1.25, -0.2); drawVineLeaf(770, 260, 1.2, 0.2);
-      drawVineLeaf(1020, 430, 1.3, -0.15); drawVineLeaf(1270, 290, 1.25, 0.35); drawVineLeaf(1580, 380, 1.3, 0.45);
-      drawGrapeCluster(510, 470, 1.15); drawGrapeCluster(690, 310, 1.05); drawGrapeCluster(1030, 490, 1.25); drawGrapeCluster(1255, 390, 0.95);
-
-      ctx.save(); ctx.translate(680, 585);
-      const skinGrad = ctx.createRadialGradient(-20, -40, 20, 0, 0, 210);
-      skinGrad.addColorStop(0, '#f1dcc2'); skinGrad.addColorStop(0.55, '#c79871'); skinGrad.addColorStop(1, '#5d3624');
-      ctx.fillStyle = skinGrad;
-      ctx.beginPath(); ctx.moveTo(-175, 195); ctx.bezierCurveTo(-130, 95, -55, 55, 10, 48); ctx.bezierCurveTo(60, 45, 95, 78, 125, 130); ctx.lineTo(155, 195); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-48, 56); ctx.bezierCurveTo(-66, -15, -58, -95, 5, -118); ctx.bezierCurveTo(58, -126, 86, -86, 88, -50);
-      ctx.lineTo(106, -30); ctx.lineTo(88, -18); ctx.lineTo(92, -4); ctx.lineTo(82, 16); ctx.bezierCurveTo(60, 40, 20, 56, -48, 56); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#29170f';
-      [[-45,-78],[-62,-42],[-58,-5],[-24,-108],[12,-116],[48,-102]].forEach(([cx,cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.fill(); });
-      ctx.restore();
-      drawGrapeCluster(665, 420, 0.75);
-
-      ctx.save(); ctx.translate(1410, 565);
-      const maneGrad = ctx.createRadialGradient(-20, -20, 40, 0, 0, 240);
-      maneGrad.addColorStop(0, '#d99645'); maneGrad.addColorStop(0.6, '#8c4b1a'); maneGrad.addColorStop(1, '#3b1908');
-      ctx.fillStyle = maneGrad;
-      ctx.beginPath(); ctx.moveTo(-115, 160); ctx.bezierCurveTo(-150, 75, -135, -45, -60, -115); ctx.bezierCurveTo(25, -175, 165, -145, 220, -35); ctx.bezierCurveTo(255, 55, 235, 155, 195, 200); ctx.lineTo(-95, 200); ctx.closePath(); ctx.fill();
-      const furGrad = ctx.createLinearGradient(-155, -70, 55, 65);
-      furGrad.addColorStop(0, '#f0c98a'); furGrad.addColorStop(0.6, '#c4833b'); furGrad.addColorStop(1, '#6f3e15');
-      ctx.fillStyle = furGrad;
-      ctx.beginPath(); ctx.moveTo(-12, -92); ctx.bezierCurveTo(-78, -94, -125, -56, -145, -14); ctx.lineTo(-165, 10);
-      ctx.bezierCurveTo(-165, 36, -138, 52, -104, 54); ctx.bezierCurveTo(-60, 58, -10, 40, 20, -4); ctx.bezierCurveTo(32, -45, 20, -88, -12, -92); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      return tex;
     }
 
     function createGoldDustTexture() {
@@ -1510,151 +1238,13 @@
       return new THREE.CanvasTexture(c);
     }
 
-    function createContactShadowTexture() {
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256; const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 120);
-      g.addColorStop(0, 'rgba(0, 0, 0, 0.55)'); g.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)'); g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-      return new THREE.CanvasTexture(c);
-    }
-
-    const crownTex = createCrownTextures(), brimTex = createBrimTopTextures(), interiorTex = createInteriorTexture();
-    const monogramTex = createCircularMonogramTexture(), underbrimTex = createUnderbrimIllustrationTexture();
-    const matCrownExterior = new THREE.MeshStandardMaterial({ map: crownTex.map, bumpMap: crownTex.bumpMap, bumpScale: 0.012, roughness: 0.76, metalness: 0.04 });
-    const matBrimTop = new THREE.MeshStandardMaterial({ map: brimTex.map, bumpMap: brimTex.bumpMap, bumpScale: 0.010, roughness: 0.76, metalness: 0.04 });
-    const matCrownInterior = new THREE.MeshStandardMaterial({ map: interiorTex, roughness: 0.85, metalness: 0.03 });
-    const matBordeauxSolid = new THREE.MeshStandardMaterial({ color: 0x560C16, roughness: 0.78, metalness: 0.04 });
-    const matAntiqueGold = new THREE.MeshStandardMaterial({ color: 0xd9b166, roughness: 0.22, metalness: 0.90 });
-    const matUnderbrimArt = new THREE.MeshStandardMaterial({ map: underbrimTex, roughness: 0.62, metalness: 0.12 });
-    const matMonogram = new THREE.MeshStandardMaterial({ map: monogramTex, transparent: true, alphaTest: 0.12, roughness: 0.22, metalness: 0.90 });
-
     const bgModelRoot = new THREE.Group(); scene.add(bgModelRoot);
     const capRoot = new THREE.Group();
     const capInspect = new THREE.Group();
     let activeCapGroup = new THREE.Group();
-    activeCapGroup.name = 'AureusCap'; activeCapGroup.position.z = -0.32;
-    activeCapGroup.visible = false; // Keep the procedural demo hidden; show only the uploaded GLB.
+    activeCapGroup.name = 'AureusCap';
+    activeCapGroup.visible = false;
     capInspect.add(activeCapGroup); capRoot.add(capInspect); scene.add(capRoot);
-
-    const contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 3.0),
-      new THREE.MeshBasicMaterial({
-        map: createContactShadowTexture(),
-        transparent: true,
-        depthWrite: false,
-        opacity: 0
-     })
-    );
-contactShadow.rotation.x = -Math.PI / 2;
-contactShadow.position.set(0, -0.22, 0.05);
-capRoot.add(contactShadow);
-    contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.set(0, -0.22, 0.05);
-    capRoot.add(contactShadow);
-
-    function buildCrownGeometry(scaleRadius = 1.0, reverseWinding = false) {
-      const segU = 96, segV = 36, rx = 1.0 * scaleRadius, rz = 1.12 * scaleRadius, ry = 0.88 * scaleRadius;
-      const positions = [], uvs = [], indices = [], rimPoints = [];
-      for (let j = 0; j <= segV; j++) {
-        const vNorm = j / segV;
-        for (let i = 0; i <= segU; i++) {
-          const uNorm = i / segU, theta = uNorm * Math.PI * 2;
-          const rearFactor = Math.max(0, -Math.cos(theta) - 0.72) / 0.28;
-          const phi = vNorm * ((Math.PI * 0.5) - Math.sin(Math.min(1, rearFactor) * Math.PI * 0.5) * 0.40);
-          const seam = Math.pow(Math.abs(Math.sin(theta * 3.0)), 0.3);
-          const rMod = 1.0 - (1.0 - seam) * 0.015 * Math.sin(phi);
-          const px = rx * rMod * Math.sin(phi) * Math.sin(theta);
-          const py = ry * rMod * Math.cos(phi);
-          const pz = rz * rMod * Math.sin(phi) * Math.cos(theta);
-          positions.push(px, py, pz); uvs.push(uNorm, 1.0 - vNorm);
-          if (j === segV && !reverseWinding) rimPoints.push(new THREE.Vector3(px, py, pz));
-        }
-      }
-      for (let j = 0; j < segV; j++) {
-        for (let i = 0; i < segU; i++) {
-          const a = j * (segU + 1) + i, b = a + 1, c = (j + 1) * (segU + 1) + i, d = c + 1;
-          if (!reverseWinding) indices.push(a, c, b, b, c, d); else indices.push(a, b, c, b, d, c);
-        }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      geo.setIndex(indices); geo.computeVertexNormals();
-      return { geo, rimPoints };
-    }
-
-    const extCrown = buildCrownGeometry(1.0, false);
-    const intCrown = buildCrownGeometry(0.976, true);
-    const rimBinding = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(extCrown.rimPoints, true), 96, 0.016, 10, true), matBordeauxSolid);
-    activeCapGroup.add(new THREE.Mesh(extCrown.geo, matCrownExterior), new THREE.Mesh(intCrown.geo, matCrownInterior), rimBinding);
-
-    const topButton = new THREE.Mesh(new THREE.SphereGeometry(0.068, 24, 16), matBordeauxSolid);
-    topButton.scale.set(1, 0.55, 1); topButton.position.set(0, 0.885, 0);
-    const innerButton = new THREE.Mesh(new THREE.SphereGeometry(0.036, 16, 12), matAntiqueGold);
-    innerButton.scale.set(1, 0.5, 1); innerButton.position.set(0, 0.855, 0);
-    activeCapGroup.add(topButton, innerButton);
-
-    const eyeletGeo = new THREE.TorusGeometry(0.024, 0.008, 10, 24), eyeletHoleGeo = new THREE.CircleGeometry(0.017, 16), matDarkHole = new THREE.MeshStandardMaterial({ color: 0x160306, roughness: 0.95 });
-    for (let k = 0; k < 6; k++) {
-      const ang = (k + 0.5) * (Math.PI / 3), phi = 0.54;
-      const ex = 1.003 * Math.sin(phi) * Math.sin(ang), ey = 0.883 * Math.cos(phi), ez = 1.123 * Math.sin(phi) * Math.cos(ang);
-      const eyelet = new THREE.Mesh(eyeletGeo, matBordeauxSolid);
-      eyelet.position.set(ex, ey, ez); eyelet.lookAt(ex * 2, ey * 2.2, ez * 2);
-      const hole = new THREE.Mesh(eyeletHoleGeo, matDarkHole); hole.position.z = -0.002;
-      eyelet.add(hole); activeCapGroup.add(eyelet);
-    }
-
-    const emblemGroup = new THREE.Group(); emblemGroup.position.set(0, 0.38, 1.028); emblemGroup.rotation.x = -0.34;
-    const emblemRing = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.011, 16, 64), matAntiqueGold); emblemRing.scale.set(1, 1, 0.72);
-    const lettersGeo = new THREE.PlaneGeometry(0.285, 0.285);
-    for (let layer = 0; layer < 4; layer++) {
-      const m = new THREE.Mesh(lettersGeo, matMonogram);
-      m.position.z = 0.002 + layer * 0.0025;
-      emblemGroup.add(m);
-    }
-    emblemGroup.add(emblemRing); activeCapGroup.add(emblemGroup);
-
-    (function addBrim() {
-      const segU = 64, segV = 22, maxAngle = 0.37 * Math.PI, halfThick = 0.017;
-      const topPos = [], botPos = [], uvsTop = [], uvsBot = [], idxTop = [], idxBot = [], edgePoints = [];
-      function pt(uNorm, vNorm) {
-        const s = uNorm * 2.0 - 1.0, theta = s * maxAngle, ext = 0.94 * Math.pow(Math.cos(s * Math.PI * 0.5), 0.72), rOut = vNorm * ext;
-        return { x: Math.sin(theta) + Math.sin(theta * 0.68) * rOut * 0.72, y: 0.015 - 0.15 * (s * s) * Math.pow(vNorm, 0.85) - 0.055 * Math.pow(vNorm, 1.35), z: 1.12 * Math.cos(theta) + Math.cos(theta * 0.45) * rOut };
-      }
-      for (let j = 0; j <= segV; j++) {
-        const vNorm = j / segV;
-        for (let i = 0; i <= segU; i++) {
-          const uNorm = i / segU, p = pt(uNorm, vNorm), taper = halfThick * (1.0 - 0.35 * vNorm);
-          topPos.push(p.x, p.y + taper, p.z); botPos.push(p.x, p.y - taper, p.z);
-          uvsTop.push(uNorm, vNorm); uvsBot.push(uNorm, 1.0 - vNorm);
-          if (j === segV) edgePoints.push(new THREE.Vector3(p.x, p.y - 0.003, p.z));
-        }
-      }
-      for (let j = 0; j < segV; j++) {
-        for (let i = 0; i < segU; i++) {
-          const a = j * (segU + 1) + i, b = a + 1, c = (j + 1) * (segU + 1) + i, d = c + 1;
-          idxTop.push(a, c, b, b, c, d); idxBot.push(a, b, c, b, d, c);
-        }
-      }
-      const gT = new THREE.BufferGeometry(); gT.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3)); gT.setAttribute('uv', new THREE.Float32BufferAttribute(uvsTop, 2)); gT.setIndex(idxTop); gT.computeVertexNormals();
-      const gB = new THREE.BufferGeometry(); gB.setAttribute('position', new THREE.Float32BufferAttribute(botPos, 3)); gB.setAttribute('uv', new THREE.Float32BufferAttribute(uvsBot, 2)); gB.setIndex(idxBot); gB.computeVertexNormals();
-      const gE = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePoints), 64, 0.013, 12, false);
-      activeCapGroup.add(new THREE.Mesh(gT, matBrimTop), new THREE.Mesh(gB, matUnderbrimArt), new THREE.Mesh(gE, matAntiqueGold));
-    })();
-
-    (function addRearStrap() {
-      const pts = [];
-      for (let i = 0; i <= 20; i++) { const ang = Math.PI + ((i / 20) - 0.5) * 0.64; pts.push(new THREE.Vector3(1.005 * Math.sin(ang), 0.075, 1.125 * Math.cos(ang))); }
-      const strap = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.028, 8, false), matBordeauxSolid); strap.scale.set(1, 1.55, 1);
-      const buckle = new THREE.Group(); buckle.position.set(0.08, 0.075, -1.14); buckle.rotation.y = -0.08;
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.022), matAntiqueGold); topBar.position.y = 0.048;
-      const botBar = topBar.clone(); botBar.position.y = -0.048;
-      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.11, 0.022), matAntiqueGold); leftBar.position.x = -0.048;
-      const rightBar = leftBar.clone(); rightBar.position.x = 0.048;
-      const prong = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.012, 0.014), matAntiqueGold); prong.position.set(0.01, 0, -0.008);
-      const keeper = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.105, 0.068), matBordeauxSolid); keeper.position.set(0.115, 0, 0.012);
-      buckle.add(topBar, botBar, leftBar, rightBar, prong, keeper); activeCapGroup.add(strap, buckle);
-    })();
 
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
@@ -1667,8 +1257,8 @@ capRoot.add(contactShadow);
       const scale = 2.4 / (Math.max(size.x, size.y, size.z) || 1);
       const wrapper = new THREE.Group();
       object3D.position.sub(center); object3D.position.y += size.y * 0.12;
+      gradeLoadedModelMaterials(object3D);
       wrapper.add(object3D); wrapper.scale.setScalar(scale);
-      // Preserve the uploaded GLB's original material colors, textures, and PBR settings.
 
       capInspect.remove(activeCapGroup); activeCapGroup = wrapper; capInspect.add(activeCapGroup);
       customModelLoaded = true;
