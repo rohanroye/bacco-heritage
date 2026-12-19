@@ -1669,7 +1669,7 @@ capRoot.add(contactShadow);
       wrapper.add(object3D); wrapper.scale.setScalar(scale);
       wrapper.traverse((child) => {
         if (child.isMesh && child.material) {
-          child.material.color.set('#7A121D');
+          child.material.color.set('#FFFFFF');
           (Array.isArray(child.material) ? child.material : [child.material]).forEach((m) => { if ('envMapIntensity' in m) m.envMapIntensity = 0.88; });
         }
       });
